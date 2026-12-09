@@ -4,7 +4,7 @@ const CACHE = 'edrinksense-a508d0bb99';
 const CORE = ["./", "index.html", "manifest.webmanifest", "data/alcool.json", "data/apa.json", "data/apa_minerala_ro.json", "data/bere.json", "data/cafea.json", "data/ceai.json", "data/index.json", "data/otet.json", "data/recomandari.json", "data/tr_en.json", "data/tr_fr.json", "data/traditionale.json", "data/tutun.json", "data/ulei.json", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "lib/countries.geo.json", "lib/leaflet/leaflet.css", "lib/leaflet/leaflet.js", "lib/leaflet/images/layers-2x.png", "lib/leaflet/images/layers.png", "lib/leaflet/images/marker-icon-2x.png", "lib/leaflet/images/marker-icon.png", "lib/leaflet/images/marker-shadow.png"];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
