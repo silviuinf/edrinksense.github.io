@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="eDrinkSense">
+<meta name="theme-color" content="#3b2a1a">
+<title>eDrinkSense</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
+<style>
+/* Design ca la eDiscoverSense: antet fix cu categoriile grupului (pastile cu pictogramă, câte 4-5 pe rând),
+   grupurile în bara de navigare de jos, lista într-o casetă cu derulare proprie, detaliul (cu harta țării) într-o fișă care urcă de jos.
+   În aplicația Android, banner-ul AdMob stă sub bara de jos (--ad-h = înălțimea lui, pusă de native.js). */
+:root{
+  --bg:#faf0e6; --surface:#ffffff; --surface-2:#eef1f5; --text:#18202b; --muted:#5d6878;
+  --border:#d9dee6; --head-bg:#faf0e6; --head-fg:#8b4513; --accent:#2f6fd6;
+  --radius:14px; --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.06); --on-ga:#fff;
+  --g-energie:#f3dcc4; --g-energie-a:#6b3410;
+  --g-hidratare:#d6e9f8; --g-hidratare-a:#0b5394;
+  --g-gastronomie:#d8efc8; --g-gastronomie-a:#2e6b12;
+  --g-traditii:#ffd23f; --g-traditii-a:#3a2a00; --fab:#c62828;
+  --g-tips:#cdeee7; --g-tips-a:#0d6b5c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141b; --surface:#18202b; --surface-2:#212b38; --text:#e7ecf2; --muted:#9aa6b6;
+    --border:#2c3846; --head-bg:#0f141b; --head-fg:#e2a36b; --accent:#6aa1ff; --shadow:none; --on-ga:#10161d;
+    --g-energie:#3d2614; --g-energie-a:#f0b37e; --g-hidratare:#14304a; --g-hidratare-a:#7cc0ff;
+    --g-gastronomie:#1d3a14; --g-gastronomie-a:#8fd96b; --g-traditii:#ffd23f; --g-traditii-a:#3a2a00; --fab:#ff8a8a;
+    --g-tips:#103a33; --g-tips-a:#6fe0c8;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#18202b; --surface-2:#212b38; --text:#e7ecf2; --muted:#9aa6b6;
+  --border:#2c3846; --head-bg:#0f141b; --head-fg:#e2a36b; --accent:#6aa1ff; --shadow:none; --on-ga:#10161d;
+  --g-energie:#3d2614; --g-energie-a:#f0b37e; --g-hidratare:#14304a; --g-hidratare-a:#7cc0ff;
+  --g-gastronomie:#1d3a14; --g-gastronomie-a:#8fd96b; --g-traditii:#ffd23f; --g-traditii-a:#3a2a00; --fab:#ff8a8a;
+  --g-tips:#103a33; --g-tips-a:#6fe0c8;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:1100;background:var(--head-bg);color:var(--head-fg);padding-top:calc(env(safe-area-inset-top) + 2lh)}   /* două rânduri libere deasupra titlului (pagina web și aplicația) */
+.appbar{display:flex;align-items:center;gap:10px;padding:0 16px 2px}
+.appbar .titles{flex:1;min-width:0}
+.appbar h1{font-size:19px;margin:0;font-weight:650;line-height:1.2;display:flex;align-items:center;gap:8px}
+.appbar h1 .app-ic{flex:none;width:32px;height:32px;display:block}   /* sigla eDrinkSense (cercul din pictograma aplicației) */
+.subline{font-size:12.5px;opacity:.85;padding:0 16px 6px;color:var(--head-fg)}   /* subtitlul: rând separat, pe toată lățimea, ca să încapă pe un rând */
+.lang{flex:none;display:inline-flex;border:1px solid var(--head-fg);border-radius:999px;overflow:hidden;padding:0;background:none;cursor:pointer;font:inherit}
+.lang{align-items:center;gap:2px;padding:3px 6px 3px 10px;color:var(--head-fg);font-size:12px;font-weight:700;letter-spacing:.3px}
+.lang svg{width:14px;height:14px}
+.langwrap{position:relative;flex:none}
+.lang-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:1200;list-style:none;margin:0;padding:6px;min-width:150px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.2)}
+.lang-menu[hidden]{display:none}
+.lang-menu button{width:100%;display:flex;gap:10px;align-items:center;appearance:none;border:0;background:none;color:inherit;font:inherit;font-size:14px;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer}
+.lang-menu button:hover{background:var(--surface-2)}
+.lang-menu button[aria-selected="true"]{background:var(--head-fg);color:var(--head-bg)}
+.lang-menu b{min-width:24px}
+.icon-btn{flex:none;appearance:none;border:0;background:none;color:var(--head-fg);padding:2px;cursor:pointer;display:grid;place-items:center}
+.icon-btn svg{width:24px;height:24px}
+[data-group="energie"]{--gc:var(--g-energie);--ga:var(--g-energie-a)}
+[data-group="hidratare"]{--gc:var(--g-hidratare);--ga:var(--g-hidratare-a)}
+[data-group="gastronomie"]{--gc:var(--g-gastronomie);--ga:var(--g-gastronomie-a)}
+[data-group="traditii"]{--gc:var(--g-traditii);--ga:var(--g-traditii-a)}
+/* bara de navigare de jos: grupurile (ca într-o aplicație Android) */
+.groups{position:fixed;left:0;right:0;bottom:var(--ad-h,0px);z-index:1050;display:flex;justify-content:space-around;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 12px rgba(0,0,0,.06)}
+.group{flex:1 1 0;min-width:0;appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;font-size:11px;line-height:1.1;padding:2px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap}
+.group .gpill{display:grid;place-items:center;width:56px;height:30px;border-radius:999px;transition:background .15s}
+.group svg{width:21px;height:21px}
+.group[aria-selected="true"]{color:var(--ga)}
+.group[aria-selected="true"] .gpill{background:var(--gc)}
+.fab-home{flex:0 0 auto;min-width:0;appearance:none;border:0;background:none;color:var(--fab);font:inherit;font-weight:600;font-size:11px;line-height:1.1;padding:2px 6px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap}
+.fab-home .pill{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--fab);color:#fff;margin-top:-26px;border:4px solid var(--surface);box-shadow:0 4px 12px rgba(198,40,40,.35)}
+.fab-home svg{width:22px;height:22px}
+.fab-home[hidden]{display:none}
+/* categoriile grupului: pastile cu pictogramă sub antet, câte 4 pe rând (5 la Hidratare) */
+.gbar{padding:4px 0 10px}
+.subnav{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:6px;padding:0 12px}
+.subnav[hidden]{display:none}
+.tab{min-width:0;appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:11.5px;line-height:1.15;padding:7px 3px 6px;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}
+.tab span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.tab svg{width:19px;height:19px;flex:none;color:var(--ga)}
+.subnav[style*="--cols:5"] .tab{font-size:10.5px;padding-left:2px;padding-right:2px}   /* 5 pe rând: „Apă minerală” încape întreg */
+.tab[aria-selected="true"]{background:var(--ga);border-color:var(--ga);color:var(--on-ga)}
+.tab[aria-selected="true"] svg{color:var(--on-ga)}
+/* Produse tradiționale: pe gold (--gc) ca pe placa de pe Acasă, nu pe maro (--ga), care e aici culoarea textului, nu un fundal */
+[data-group="traditii"] .tab[aria-selected="true"]{background:var(--gc);border-color:var(--gc);color:var(--ga)}
+[data-group="traditii"] .tab[aria-selected="true"] svg{color:var(--ga)}
+main{max-width:760px;margin:0 auto;padding:6px 16px 4px}
+/* Acasă: 4 plăci mari, câte un grup, ca la eActivitati */
+.titles h1{cursor:pointer}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 18px}
+.qa button{appearance:none;border:none;text-align:left;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;font:inherit;cursor:pointer;min-height:118px}
+.qa button:active{transform:scale(.98)}
+.qa svg{width:26px;height:26px}
+.qa b{font-size:1rem;font-weight:700}
+.qa small{font-size:0.78rem;font-weight:500;opacity:.85;line-height:1.35}
+.qa .g-energie{background:var(--g-energie);color:var(--g-energie-a)}
+.qa .g-hidratare{background:var(--g-hidratare);color:var(--g-hidratare-a)}
+.qa .g-gastronomie{background:var(--g-gastronomie);color:var(--g-gastronomie-a)}
+.qa .g-traditii{background:var(--g-traditii);color:var(--g-traditii-a)}
+.qa .g-tips{background:var(--g-tips);color:var(--g-tips-a)}
+/* ecranul Recomandări */
+.tips-sec{margin:0 0 20px}
+.tips-sec h3{font-size:1rem;margin:0 0 10px;color:var(--text)}
+/* carduri ca la ecranul News din eActivitati: punct de accent + titlu îngroșat + text + sursă */
+.tips-list{display:flex;flex-direction:column;gap:8px}
+.tip{display:flex;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);font-size:0.9rem;line-height:1.45}
+.tip .nd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:7px}
+.tip .h{font-weight:700;margin-bottom:2px}
+.tip .t{color:var(--text)}
+.tip .src{display:block;margin-top:4px;color:var(--accent);font-weight:600;font-size:0.85rem;text-decoration:none}
+.tip .src:hover{text-decoration:underline}
+.tips-note{font-size:12px;color:var(--muted);margin:0 0 18px;padding:10px 12px;background:var(--surface-2);border-radius:12px}
+.h-title{font-size:0.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:4px 2px 10px}
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:11px 16px;box-shadow:var(--shadow)}
+.search svg{width:18px;height:18px;color:var(--muted);flex:none}
+.search input{border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:16px;width:100%}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin:10px 0 10px}
+.filters select{width:100%;min-width:0;font:inherit;font-size:13px;padding:10px 4px 10px 8px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);text-overflow:ellipsis}
+.count{font-size:12.5px;color:var(--muted);margin:4px 4px 6px}
+.list{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column;gap:4px;max-height:410px;overflow-y:auto;overscroll-behavior:contain;background:var(--surface-2);border:1px solid var(--border);border-radius:18px}   /* casetă cu 8 rânduri (8 × 46 px + spațiere); derularea se face în ea */
+.item{flex:none;display:flex;align-items:center;gap:9px;padding:4px 8px;border-radius:10px;cursor:pointer;background:var(--surface);border:1px solid var(--border)}
+.item::after{content:'';flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg);opacity:.6;margin-right:4px}
+.item:active{transform:scale(.99)}
+.item[aria-selected="true"]{background:color-mix(in srgb,var(--ga) 16%,var(--surface))}
+.item>div:nth-child(2){min-width:0;flex:1}
+.item .name{font-size:13.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .sub{font-size:11px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .empty{background:none;padding:24px 10px}
+.logo{width:36px;height:36px;flex:none;border-radius:9px;background:#fff;border:1px solid var(--border);display:grid;place-items:center;overflow:hidden}
+.logo img{max-width:100%;max-height:100%;object-fit:contain}
+.logo span{font-weight:700;color:var(--ga);font-size:14px}
+.logo svg{width:60%;height:60%;color:var(--ga)}
+.flag{width:20px;height:14px;object-fit:cover;border-radius:2px;vertical-align:-2px;margin-right:4px;box-shadow:0 0 0 1px rgba(0,0,0,.1)}
+/* fișa elementului: urcă de jos peste listă */
+.sheet-bg{position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.detail{position:fixed;left:0;right:0;bottom:0;z-index:1301;max-width:760px;margin:0 auto;max-height:86vh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:22px 22px 0 0;padding:8px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .25s ease}
+.detail.open{transform:none}
+.detail .grip{width:40px;height:5px;border-radius:999px;background:var(--border);margin:4px auto 12px}
+.detail .close-x{position:absolute;top:10px;right:12px;z-index:2;appearance:none;border:0;background:var(--surface-2);color:var(--text);width:34px;height:34px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}
+.dhead{display:flex;gap:12px;align-items:center;margin-bottom:8px;padding-right:40px}
+.dhead .logo{width:64px;height:64px}
+.dhead h2{margin:0;font-size:20px;line-height:1.2}
+.dhead .meta{font-size:13px;color:var(--muted)}
+.fields{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.f{border-top:1px solid var(--border);padding-top:6px}
+.f b{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);font-weight:700}
+.f p{margin:2px 0 0;white-space:pre-line}
+.f.short{display:inline-block}
+.links a{display:inline-block;margin:2px 8px 2px 0;font-size:13px;color:var(--accent);word-break:break-all}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+.mapwrap{margin-top:14px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+#map{height:190px;width:100%}   /* harta țării producătoare, în fișă */
+dialog{border:0;border-radius:var(--radius);padding:0;width:min(760px,94vw);max-height:88vh;background:var(--surface);color:var(--text);box-shadow:0 12px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .body{padding:18px 20px;overflow:auto;max-height:calc(88vh - 60px)}
+dialog h2{margin:0 0 6px;color:var(--head-fg)} dialog h3{font-size:12.5px;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+dialog pre{background:var(--surface-2);padding:10px;border-radius:10px;font-size:12px;overflow:auto}
+dialog table{border-collapse:collapse;width:100%;font-size:13px} dialog td,dialog th{border:1px solid var(--border);padding:4px 6px;text-align:left;vertical-align:top}
+.info .info-actions{margin:10px 0 2px}
+.info .pill{display:inline-block;appearance:none;font-family:inherit;cursor:pointer;font-size:13.5px;font-weight:600;border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:999px;padding:7px 14px;text-decoration:none}   /* politica de confidențialitate: buton, ca în eAutoSense */
+.info ul{margin:0 0 8px;padding-left:20px}.info li{margin:0 0 4px}.info p{margin:0 0 8px}.info a{color:var(--head-fg)}
+dialog .close{display:block;width:calc(100% - 40px);margin:0 20px 16px;border:0;border-radius:999px;padding:10px;background:var(--head-fg);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:6px 16px calc(84px + var(--ad-h,0px) + env(safe-area-inset-bottom))}   /* imediat sub listă; dedesubt, loc pentru bara de jos (+ banner-ul din aplicația Android) */
+footer .ver{font-size:11px;margin-top:6px}
+
+  /* tema întunecată: text închis pe butoanele deschise (fundal colorat deschis), ca să se citească */
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) dialog .close{color:#10161d !important} }
+  :root[data-theme="dark"] dialog .close{color:#10161d !important}
+
+  /* tema întunecată: textul alb (2026-10-29) */
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--muted:#e8edf3} :root:not([data-theme="light"]) header h1 span, :root:not([data-theme="light"]) #lang-code, :root:not([data-theme="light"]) header .subline, :root:not([data-theme="light"]) .group>span:last-child, :root:not([data-theme="light"]) .sub, :root:not([data-theme="light"]) .meta, :root:not([data-theme="light"]) #sheet b, :root:not([data-theme="light"]) #sheet h2, :root:not([data-theme="light"]) #sheet a, :root:not([data-theme="light"]) dialog h2, :root:not([data-theme="light"]) dialog h3, :root:not([data-theme="light"]) dialog a{color:#fff !important} }
+  :root[data-theme="dark"]{--muted:#e8edf3} :root[data-theme="dark"] header h1 span, :root[data-theme="dark"] #lang-code, :root[data-theme="dark"] header .subline, :root[data-theme="dark"] .group>span:last-child, :root[data-theme="dark"] .sub, :root[data-theme="dark"] .meta, :root[data-theme="dark"] #sheet b, :root[data-theme="dark"] #sheet h2, :root[data-theme="dark"] #sheet a, :root[data-theme="dark"] dialog h2, :root[data-theme="dark"] dialog h3, :root[data-theme="dark"] dialog a{color:#fff !important}
+</style>
+</head>
+<body>
+<header>
+  <div class="appbar">
+    <div class="titles"><h1 id="logoBtn" role="button" tabindex="0"><img class="app-ic" alt="" src="data:image/webp;base64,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"><span data-i18n="app_title">eDrinkSense</span></h1></div>
+    <div class="langwrap"><button class="lang" id="lang" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Limba / Language / Langue"><span id="lang-code">RO</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><ul class="lang-menu" id="lang-menu" role="listbox" hidden><li><button type="button" role="option" data-l="ro"><b>RO</b> Română</button></li><li><button type="button" role="option" data-l="en"><b>EN</b> English</button></li><li><button type="button" role="option" data-l="fr"><b>FR</b> Français</button></li></ul></div>
+    <button class="icon-btn" id="theme-btn" type="button" title="Temă luminoasă / întunecată"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+    <button class="icon-btn" id="arch-btn" type="button" title="Informații"><svg viewBox="0 0 24 24" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 11v6M12 7.2v.1" fill="none" stroke="#fff" stroke-width="2.6"/></svg></button>
+  </div>
+  <div class="subtitle subline" data-i18n="app_sub">Producători, mărci și produse tradiționale</div>
+  <div class="gbar" id="gbar"></div>
+</header>
+<nav class="groups" role="tablist" id="groups"></nav>
+
+<main>
+  <section id="home"></section>
+  <div id="browse" hidden>
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="q" type="search" autocomplete="off" placeholder="Caută…" aria-label="Caută"></div>
+      <div class="filters">
+        <select id="f-continent" aria-label="Continent"></select>
+        <select id="f-country" aria-label="Țară"></select>
+      </div>
+      <ul class="list" id="list" role="listbox"></ul>
+  </div>
+</main>
+<footer><span data-i18n="footer">Hărți: Esri, OpenStreetMap · Steaguri: flagcdn.com · Aplicație independentă; mărcile și siglele aparțin proprietarilor lor.</span><div class="ver">eDrinkSense @ 2026.v1.0.28</div></footer>
+<div class="sheet-bg" id="sheet-bg"></div>
+<div class="detail" id="sheet" role="dialog" aria-modal="true">
+  <div class="grip"></div><button type="button" class="close-x" id="sheet-x">✕</button>
+  <div id="detail"></div>
+  <div class="mapwrap"><div id="map"></div></div>
+</div>
+
+<dialog id="arch">
+  <div class="body">
+    <h2 data-i18n="arch_title">Informații</h2>
+    <div class="info" data-i18n-html="info_html"></div>
+    <div class="other-apps" id="other-apps"></div>
+  </div>
+  <button class="close" type="button" data-i18n="close" onclick="this.closest('dialog').close()">Închide</button>
+</dialog>
+
+<script src="lib/leaflet/leaflet.js"></script>
+<script>
+/* ---------- utilitare ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const ESC = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
+const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// pictogramele categoriilor (pastilele de sub antet)
+const CAT_ICONS = {
+  cafea: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3.5c-.6 1 .6 2 0 3M12 3.5c-.6 1 .6 2 0 3"/></svg>',
+  ceai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h13v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 12h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M10 11V6l3-2"/><rect x="11.5" y="3" width="3" height="3" rx=".5"/><path d="M3 21h16"/></svg>',
+  tutun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="14" width="17" height="4" rx="1"/><path d="M15 14v4M21.5 14v4M18 4c0 2 2 2 2 4s-2 2-2 4"/></svg>',
+  apa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.6 6 10.8a6 6 0 0 1-12 0C6 10.1 12 3.5 12 3.5z"/></svg>',
+  apa_minerala_ro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4M10.5 2v3L8 8.5V20a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8.5L13.5 5V2"/><path d="M8 12h8M8 17h8"/></svg>',
+  bere: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h10v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M15 10h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2"/><path d="M5 8a3 3 0 0 1 3-4 3 3 0 0 1 5 0 2.5 2.5 0 0 1 2 4M9 12v5M12 12v5"/></svg>',
+  alcool: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14l-1.5 14a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z"/><path d="M6 11h12"/></svg>',
+  sampanie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h8l-1 8a3 3 0 0 1-6 0z"/><path d="M8.5 6h7M12 13v8M8.5 21h7"/></svg>',
+  otet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4M11 2v5l-3 4v9a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-9l-3-4V2"/><path d="M8 14h8"/></svg>',
+  ulei: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="15" rx="5" ry="6.5" transform="rotate(-25 10 15)"/><path d="M13 8.5c.5-2.5 2.5-4.5 6.5-5-.5 3.5-2.5 5.5-6 5.5"/></svg>',
+  traditionale: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg>'
+};
+const GROUP_ICONS = {
+  energie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3.5c-.6 1 .6 2 0 3M12 3.5c-.6 1 .6 2 0 3"/></svg>',
+  hidratare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.6 6 10.8a6 6 0 0 1-12 0C6 10.1 12 3.5 12 3.5z"/></svg>',
+  gastronomie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9.5V3"/><path d="M7 15h10"/></svg>',
+  traditii: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg>'
+};
+/* ---------- limbă RO / EN / FR (interfață, categorii, etichete, țări, continente și conținutul din Excel) ---------- */
+const LANGS = ['ro', 'en', 'fr'];
+const I18N = {
+  ro: {
+    app_title: 'eDrinkSense', app_sub: 'Producători, mărci și produse tradiționale',
+    search_in: l => `Caută în ${l.toLowerCase()}…`, all_cont: 'Toate continentele', all_ctry: 'Toate țările',
+    home_title: 'Acasă', tips_title: 'Recomandări', tips_src: 'Sursă',
+    tips_note: 'Informații cu caracter general și orientativ, nu sfat medical personalizat. Pentru afecțiuni sau tratamente specifice, consultă un medic sau un farmacist.',
+    count: (a, b) => `${a} din ${b}`, none: 'Niciun rezultat.', loading: 'Se încarcă…',
+    pick: 'Alege un element din listă pentru detalii și harta țării producătoare.', no_data: 'Lipsesc datele (data/index.json). Rulează: python export_json.py',
+    lbl_continent: 'Continent', lbl_country: 'Țară', search: 'Caută', theme: 'Temă luminoasă / întunecată', arch: 'Informații', close: 'Închide', ads: 'Setări reclame',
+    footer: 'Hărți: Esri, OpenStreetMap · Steaguri: flagcdn.com · Aplicație independentă; mărcile și siglele aparțin proprietarilor lor.',
+    arch_title: 'Informații',
+    info_html: '<h3>Despre aplicație</h3><p>eDrinkSense este o aplicație independentă și gratuită despre producătorii, mărcile și produsele tradiționale din toată lumea: cafea, ceai, tutun, apă, ape minerale din România, bere, băuturi spirtoase, șampanie, oțet, ulei și produse tradiționale.</p><h3>Informațiile prezentate</h3><ul><li>Provin din surse publice: site-urile oficiale ale producătorilor, Monitorul Oficial al României (pentru apele minerale: Ordinul ANRM 257/2025), registrele indicațiilor geografice (DOP, IGP) și UNESCO.</li><li>Privesc firme și produse, nu persoane fizice.</li><li>Au caracter orientativ și pot conține erori sau date depășite; pentru informații oficiale consultați sursa indicată la fiecare element.</li></ul><h3>Date personale</h3><ul><li>Aplicația nu cere cont, iar noi nu colectăm, nu stocăm pe servere și nu transmitem date personale. În aplicația Android apare un banner publicitar Google AdMob (vezi politica de confidențialitate).</li><li>Limba, tema și ultima categorie aleasă se păstrează doar pe dispozitivul dvs.</li><li>Aplicația se conectează la internet doar pentru fundalul hărții (Esri), pentru reclame (Google AdMob) și pentru legăturile externe, care se deschid în browser.</li></ul><h3>Drepturi de autor și mărci</h3><ul><li>Numele, mărcile și siglele aparțin proprietarilor lor și sunt folosite doar pentru identificare. Aplicația nu este afiliată producătorilor sau mărcilor prezentate.</li><li>Hărți: © Esri și © OpenStreetMap contributors. Bibliotecă hartă: Leaflet. Steaguri: flagcdn.com.</li><li>Textele și organizarea aplicației: © 2026 eDrinkSense.</li></ul><h3>Atenție</h3><p>Aplicația nu vinde și nu promovează consumul de alcool sau tutun; aceste secțiuni se adresează adulților. Fumatul dăunează grav sănătății. Consumați alcool cu moderație.</p><p>Contact: <a href="mailto:silviuinf@yahoo.com">silviuinf@yahoo.com</a></p><p class="info-actions"><a class="pill" href="https://silviuinf.github.io/edrinksense.github.io/privacy.html" target="_blank" rel="noopener">Politica de confidențialitate ↗</a></p>'
+  },
+  en: {
+    app_title: 'eDrinkSense', app_sub: 'Producers, brands and traditional products',
+    search_in: l => `Search ${l.toLowerCase()}…`, all_cont: 'All continents', all_ctry: 'All countries',
+    home_title: 'Home', tips_title: 'Recommendations', tips_src: 'Source',
+    tips_note: 'General, informative content, not personalized medical advice. For specific conditions or treatments, consult a doctor or pharmacist.',
+    count: (a, b) => `${a} of ${b}`, none: 'No results.', loading: 'Loading…',
+    pick: 'Pick an item from the list for details and a map of the producing country.', no_data: 'Data missing (data/index.json). Run: python export_json.py',
+    lbl_continent: 'Continent', lbl_country: 'Country', search: 'Search', theme: 'Light / dark theme', arch: 'Information', close: 'Close', ads: 'Ad settings',
+    footer: 'Maps: Esri, OpenStreetMap · Flags: flagcdn.com · Independent app; brands and logos belong to their owners.',
+    arch_title: 'Information',
+    info_html: '<h3>About the app</h3><p>eDrinkSense is an independent, free app about producers, brands and traditional products from around the world: coffee, tea, tobacco, water, Romanian mineral waters, beer, spirits, champagne, vinegar, oil and traditional food.</p><h3>Information shown</h3><ul><li>It comes from public sources: producers’ official websites, the Official Gazette of Romania (for mineral waters: ANRM Order 257/2025), geographical indication registers (PDO, PGI) and UNESCO.</li><li>It concerns businesses and products, not individuals.</li><li>It is indicative and may contain errors or outdated data; for official information, check the source given for each item.</li></ul><h3>Personal data</h3><ul><li>The app needs no account, and we do not collect, store on servers or transmit personal data. The Android app shows a Google AdMob advertising banner (see the privacy policy).</li><li>Your language, theme and last category are kept only on your device.</li><li>The app connects to the internet only for the map background (Esri), for ads (Google AdMob) and for external links, which open in the browser.</li></ul><h3>Copyright and trademarks</h3><ul><li>Names, brands and logos belong to their owners and are used for identification only. The app is not affiliated with the producers or brands shown.</li><li>Maps: © Esri and © OpenStreetMap contributors. Map library: Leaflet. Flags: flagcdn.com.</li><li>App texts and organisation: © 2026 eDrinkSense.</li></ul><h3>Please note</h3><p>The app does not sell or promote alcohol or tobacco; these sections are intended for adults. Smoking seriously harms your health. Please drink responsibly.</p><p>Contact: <a href="mailto:silviuinf@yahoo.com">silviuinf@yahoo.com</a></p><p class="info-actions"><a class="pill" href="https://silviuinf.github.io/edrinksense.github.io/privacy.html" target="_blank" rel="noopener">Privacy policy ↗</a></p>'
+  },
+  fr: {
+    app_title: 'eDrinkSense', app_sub: 'Producteurs, marques et produits traditionnels',
+    search_in: l => `Rechercher : ${l.toLowerCase()}…`, all_cont: 'Tous les continents', all_ctry: 'Tous les pays',
+    home_title: 'Accueil', tips_title: 'Recommandations', tips_src: 'Source',
+    tips_note: 'Informations générales, à titre indicatif, pas un avis médical personnalisé. Pour des conditions ou traitements spécifiques, consultez un médecin ou un pharmacien.',
+    count: (a, b) => `${a} sur ${b}`, none: 'Aucun résultat.', loading: 'Chargement…',
+    pick: 'Choisissez un élément de la liste pour afficher les détails et la carte du pays producteur.', no_data: 'Données manquantes (data/index.json). Lancez : python export_json.py',
+    lbl_continent: 'Continent', lbl_country: 'Pays', search: 'Rechercher', theme: 'Thème clair / sombre', arch: 'Informations', close: 'Fermer', ads: 'Paramètres des publicités',
+    footer: 'Cartes : Esri, OpenStreetMap · Drapeaux : flagcdn.com · Application indépendante ; les marques et logos appartiennent à leurs propriétaires.',
+    arch_title: 'Informations',
+    info_html: '<h3>À propos de l’application</h3><p>eDrinkSense est une application indépendante et gratuite sur les producteurs, les marques et les produits traditionnels du monde entier : café, thé, tabac, eau, eaux minérales de Roumanie, bière, spiritueux, champagne, vinaigre, huile et produits traditionnels.</p><h3>Informations présentées</h3><ul><li>Elles proviennent de sources publiques : sites officiels des producteurs, Journal officiel de la Roumanie (pour les eaux minérales : arrêté ANRM 257/2025), registres des indications géographiques (AOP, IGP) et UNESCO.</li><li>Elles concernent des entreprises et des produits, pas des personnes physiques.</li><li>Elles sont données à titre indicatif et peuvent contenir des erreurs ou des données dépassées ; pour une information officielle, consultez la source indiquée pour chaque élément.</li></ul><h3>Données personnelles</h3><ul><li>L’application ne demande pas de compte, et nous ne collectons, ne stockons sur des serveurs ni ne transmettons de données personnelles. L’application Android affiche une bannière publicitaire Google AdMob (voir la politique de confidentialité).</li><li>La langue, le thème et la dernière catégorie choisie sont conservés uniquement sur votre appareil.</li><li>L’application se connecte à Internet uniquement pour le fond de carte (Esri), pour la publicité (Google AdMob) et pour les liens externes, qui s’ouvrent dans le navigateur.</li></ul><h3>Droits d’auteur et marques</h3><ul><li>Les noms, marques et logos appartiennent à leurs propriétaires et sont utilisés uniquement à des fins d’identification. L’application n’est pas affiliée aux producteurs ou aux marques présentés.</li><li>Cartes : © Esri et © contributeurs OpenStreetMap. Bibliothèque cartographique : Leaflet. Drapeaux : flagcdn.com.</li><li>Textes et organisation de l’application : © 2026 eDrinkSense.</li></ul><h3>Attention</h3><p>L’application ne vend pas et ne fait pas la promotion de l’alcool ou du tabac ; ces sections s’adressent aux adultes. Fumer nuit gravement à la santé. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.</p><p>Contact : <a href="mailto:silviuinf@yahoo.com">silviuinf@yahoo.com</a></p><p class="info-actions"><a class="pill" href="https://silviuinf.github.io/edrinksense.github.io/privacy.html" target="_blank" rel="noopener">Politique de confidentialité ↗</a></p>'
+  }
+};
+const GROUP_TR = {
+  en: {energie: 'Energy', hidratare: 'Hydration', gastronomie: 'Gastronomy', traditii: 'Traditional products'},
+  fr: {energie: 'Énergie', hidratare: 'Hydratation', gastronomie: 'Gastronomie', traditii: 'Produits traditionnels'}
+};
+const CAT_TR = {
+  en: {cafea: 'Coffee', ceai: 'Tea', tutun: 'Tobacco', apa: 'Water', apa_minerala_ro: 'Mineral water', bere: 'Beer',
+    alcool: 'Spirits', otet: 'Vinegar', ulei: 'Oil', traditionale: 'Traditional'},
+  fr: {cafea: 'Café', ceai: 'Thé', tutun: 'Tabac', apa: 'Eau', apa_minerala_ro: 'Eau minérale', bere: 'Bière',
+    alcool: 'Spiritueux', otet: 'Vinaigre', ulei: 'Huile', traditionale: 'Traditionnels'}
+};
+const CONT_TR = {
+  en: {'Europa': 'Europe', 'Asia': 'Asia', 'Africa': 'Africa', 'America de Nord': 'North America', 'America de Sud': 'South America', 'Oceania': 'Oceania'},
+  fr: {'Europa': 'Europe', 'Asia': 'Asie', 'Africa': 'Afrique', 'America de Nord': 'Amérique du Nord', 'America de Sud': 'Amérique du Sud', 'Oceania': 'Océanie'}
+};
+const FIELD_TR = {
+  en: {
+    'ANUL LANSĂRII': 'Launch year', 'ANUL ÎNFIINȚĂRII': 'Year founded', 'EMITENT': 'Issued by', 'INGREDIENTE / MATERIE PRIMĂ': 'Ingredients / raw material',
+    'INGREDIENTE PRINCIPALE': 'Main ingredients', 'ISTORIC': 'History', 'ISTORIC / DESCRIERE': 'History / description', 'LOC EXPLOATARE': 'Extraction site',
+    'MOD DE PROCESARE': 'Processing method', 'ORIGINALITATE': 'What makes it unique', 'PREZENTAREA PRODUCĂTORULUI': 'Producer profile', 'PRODUCĂTOR': 'Producer',
+    'PRODUS': 'Product', 'PRODUSE PREMIATE / DISTINCȚII': 'Awards / distinctions', 'PROVENIENȚA ȘI CALITATEA INGREDIENTELOR': 'Ingredient origin and quality',
+    'REGIUNE / ORIGINE': 'Region / origin', 'STATUT DE PROTECȚIE': 'Protection status', 'SURSA': 'Spring', 'SURSA (2)': 'Official gazette',
+    'SURSA (INGREDIENTE)': 'Source (ingredients)', 'SURSA (VERIFICARE)': 'Source (verification)', 'SURSA INFORMAȚIEI': 'Information source',
+    'SURSA PREMIILOR': 'Awards source', 'TIPURI DE PRODUSE': 'Product types', 'ȚARĂ': 'Country', 'ȚARĂ DE ORIGINE': 'Country of origin', 'ȚARĂ DE PRODUCȚIE': 'Country of production'
+  },
+  fr: {
+    'ANUL LANSĂRII': 'Année de lancement', 'ANUL ÎNFIINȚĂRII': 'Année de fondation', 'EMITENT': 'Émetteur', 'INGREDIENTE / MATERIE PRIMĂ': 'Ingrédients / matière première',
+    'INGREDIENTE PRINCIPALE': 'Ingrédients principaux', 'ISTORIC': 'Histoire', 'ISTORIC / DESCRIERE': 'Histoire / description', 'LOC EXPLOATARE': 'Lieu d’exploitation',
+    'MOD DE PROCESARE': 'Mode de fabrication', 'ORIGINALITATE': 'Originalité', 'PREZENTAREA PRODUCĂTORULUI': 'Présentation du producteur', 'PRODUCĂTOR': 'Producteur',
+    'PRODUS': 'Produit', 'PRODUSE PREMIATE / DISTINCȚII': 'Produits primés / distinctions', 'PROVENIENȚA ȘI CALITATEA INGREDIENTELOR': 'Provenance et qualité des ingrédients',
+    'REGIUNE / ORIGINE': 'Région / origine', 'STATUT DE PROTECȚIE': 'Statut de protection', 'SURSA': 'Source', 'SURSA (2)': 'Journal officiel',
+    'SURSA (INGREDIENTE)': 'Source (ingrédients)', 'SURSA (VERIFICARE)': 'Source (vérification)', 'SURSA INFORMAȚIEI': 'Source de l’information',
+    'SURSA PREMIILOR': 'Source des distinctions', 'TIPURI DE PRODUSE': 'Types de produits', 'ȚARĂ': 'Pays', 'ȚARĂ DE ORIGINE': 'Pays d’origine', 'ȚARĂ DE PRODUCȚIE': 'Pays de production'
+  }
+};
+let LANG = 'ro';
+try { LANG = localStorage.getItem('lang') || 'ro'; } catch (e) {}
+if (!LANGS.includes(LANG)) LANG = 'ro';
+const t = k => (I18N[LANG] || I18N.ro)[k] ?? I18N.ro[k];
+const groupLabel = g => GROUP_TR[LANG]?.[g.key] || g.label;
+const catLabel = c => CAT_TR[LANG]?.[c.category] || c.label;
+const fieldLabel = k => FIELD_TR[LANG]?.[k] || k;
+const contName = c => CONT_TR[LANG]?.[c] || c;
+// numele țărilor în franceză din codul ISO (Intl), cu rezervă pe numele englezesc
+let REGION_FR = null;
+try { REGION_FR = new Intl.DisplayNames(['fr'], {type: 'region'}); } catch (e) {}
+const ctryName = i => {
+  if (!i) return '';
+  if (LANG === 'en') return i.country_en || i.country;
+  if (LANG === 'fr') { try { if (REGION_FR && i.iso2) return REGION_FR.of(i.iso2.toUpperCase()); } catch (e) {} return i.country_en || i.country; }
+  return i.country;
+};
+// traducerea conținutului: text RO -> EN/FR (data/tr_<limbă>.json sau APP_DATA.tr); textele fără traducere (mărci) rămân ca în original
+const TR = {};
+async function loadTr(l) {
+  if (l === 'ro' || TR[l]) return;
+  if (window.APP_DATA?.tr?.[l]) { TR[l] = APP_DATA.tr[l]; return; }
+  try { TR[l] = await (await fetch(`data/tr_${l}.json`)).json(); } catch (e) { TR[l] = {}; }
+}
+const PREFIX_TR = {
+  en: [[/^Verificat online:/, 'Verified online:'], [/^Site oficial:/, 'Official website:']],
+  fr: [[/^Verificat online:/, 'Vérifié en ligne :'], [/^Site oficial:/, 'Site officiel :']]
+};
+const tx = s => {
+  if (LANG === 'ro' || !s) return s;
+  if (TR[LANG]?.[s] != null) return TR[LANG][s];
+  for (const [re, r] of PREFIX_TR[LANG] || []) if (re.test(s)) return s.replace(re, r);   // surse: doar prefixul se traduce
+  return s;
+};
+function applyStatic() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  // aplicația Android: „Setări reclame” (formularul Google de consimțământ) lângă politica de confidențialitate
+  if (window.NativeApp) $('#arch .info-actions')?.insertAdjacentHTML('beforeend', ` <button type="button" class="pill about-ads">${t('ads')}</button>`);
+  $('#lang-code').textContent = LANG.toUpperCase();
+  document.querySelectorAll('#lang-menu [data-l]').forEach(b => b.setAttribute('aria-selected', b.dataset.l === LANG));
+  $('#q').setAttribute('aria-label', t('search'));
+  $('#f-continent').setAttribute('aria-label', t('lbl_continent'));
+  $('#f-country').setAttribute('aria-label', t('lbl_country'));
+  $('#theme-btn').title = t('theme'); $('#arch-btn').title = t('arch'); $('#sheet-x').setAttribute('aria-label', t('close'));
+  document.title = t('app_title');
+}
+// schimbarea limbii păstrează categoria, căutarea, filtrele și elementul selectat
+async function setLang(l) {
+  LANG = LANGS.includes(l) ? l : 'ro';
+  try { localStorage.setItem('lang', LANG); } catch (e) {}
+  otherAppsLoaded = false;
+  await loadTr(LANG);
+  applyStatic();
+  if (!MANIFEST) return;
+  buildNav();
+  markNav();
+  if (!state.cat) return;
+  const q = $('#q').value, cont = $('#f-continent').value, ctry = $('#f-country').value;
+  fillFilters();
+  $('#f-continent').value = cont; $('#f-country').value = ctry; $('#q').value = q;
+  $('#q').placeholder = t('search_in')(catLabel(MANIFEST.categories.find(c => c.category === state.cat)));
+  renderList();
+  showDetail();
+  if (state.selected && geoLayer) geoLayer.setPopupContent(popupHtml(state.selected));
+}
+// butonul de limbă deschide lista ascunsă RO / EN / FR (ca la eZenythSense)
+const langMenu = open => { $('#lang-menu').hidden = !open; $('#lang').setAttribute('aria-expanded', open); };
+$('#lang').addEventListener('click', e => { e.stopPropagation(); langMenu($('#lang-menu').hidden); });
+$('#lang-menu').addEventListener('click', e => {
+  const l = e.target.closest('[data-l]')?.dataset.l; if (!l) return;
+  langMenu(false);
+  if (l !== LANG) setLang(l);
+});
+document.addEventListener('click', e => { if (!e.target.closest('.langwrap')) langMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') langMenu(false); });
+
+const SHORT_FIELDS = /AN|ȚARĂ|CONTINENT|CATEGORIE/;   // câmpuri scurte, afișate pe același rând
+
+/* ---------- date: bundle.js (file://) sau fetch din data/*.json (aplicația / server) ---------- */
+const CACHE = {};
+let MANIFEST = null;
+async function loadManifest() {
+  if (window.APP_DATA) { MANIFEST = APP_DATA.manifest; Object.assign(CACHE, APP_DATA.data); return; }
+  MANIFEST = await (await fetch('data/index.json')).json();
+}
+async function loadCategory(key) {
+  if (!CACHE[key]) CACHE[key] = await (await fetch(`data/${key}.json`)).json();
+  return CACHE[key];
+}
+
+/* ---------- navigare: Acasă (4 plăci) -> grupuri -> categorii ---------- */
+const state = {view: 'home', group: null, cat: null, items: [], selected: null};
+const HOME_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-6h4v6h3a1 1 0 0 0 1-1v-9"/></svg>';
+const RECOMANDARI_REMOTE = 'https://silviuinf.github.io/edrinksense.github.io/recomandari.json';
+let RECOMANDARI = null, RECOMANDARI_VER = null;
+async function loadRecomandari() {
+  if (RECOMANDARI) return RECOMANDARI;
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem('recomandari_cache') || 'null'); } catch (e) {}
+  let payload = window.APP_DATA ? APP_DATA.recomandari : await (await fetch('data/recomandari.json')).json().catch(() => null);
+  if (!payload) payload = {version: null, sections: []};
+  if (!Array.isArray(payload) && cached && cached.version && (!payload.version || cached.version > payload.version)) payload = cached;
+  RECOMANDARI = Array.isArray(payload) ? payload : (payload.sections || []);
+  RECOMANDARI_VER = Array.isArray(payload) ? null : (payload.version || null);
+  refreshRecomandariRemote();
+  return RECOMANDARI;
+}
+// verificare la fiecare pornire: dacă pe GitHub e o versiune mai nouă a recomandărilor, o preia și o afișează direct,
+// fără nicio versiune nouă a aplicației (la fel ca la eDiscoverSense)
+async function refreshRecomandariRemote() {
+  if (!navigator.onLine) return;
+  try {
+    const remote = await (await fetch(RECOMANDARI_REMOTE, {cache: 'no-cache'})).json();
+    if (remote && remote.version && remote.sections && (!RECOMANDARI_VER || remote.version > RECOMANDARI_VER)) {
+      try { localStorage.setItem('recomandari_cache', JSON.stringify(remote)); } catch (e) {}
+      RECOMANDARI = remote.sections; RECOMANDARI_VER = remote.version;
+      if (state.view === 'home') renderHome();
+    }
+  } catch (e) { /* fără internet sau fișierul lipsește încă: rămân recomandările deja afișate */ }
+}
+function buildNav() {
+  const cats = Object.fromEntries(MANIFEST.categories.map(c => [c.category, c]));
+  // butonul rotund „Acasă” stă la mijlocul barei de jos, ca un FAB; vizibil doar cât timp răsfoiești un grup (pe Acasă n-are rost)
+  const btns = MANIFEST.groups.map(g =>
+    `<button class="group" role="tab" data-group="${g.key}"><span class="gpill">${GROUP_ICONS[g.key] || ''}</span><span>${esc(groupLabel(g))}</span></button>`);
+  btns.splice(Math.ceil(btns.length / 2), 0,
+    `<button type="button" class="fab-home" id="fabHome" hidden><span class="pill">${HOME_ICON}</span><span>${esc(t('home_title'))}</span></button>`);
+  $('#groups').innerHTML = btns.join('');
+  // câte 4 pastile pe rând; un grup cu 5 categorii le are pe toate 5 pe același rând
+  $('#gbar').innerHTML = MANIFEST.groups.map(g =>
+    `<nav class="subnav" role="tablist" data-group="${g.key}" style="--cols:${g.categories.length === 5 ? 5 : 4}" hidden>${g.categories.map(k =>
+      `<button class="tab" role="tab" data-cat="${k}">${CAT_ICONS[k] || ''}<span>${esc(catLabel(cats[k]))}</span></button>`).join('')}</nav>`).join('');
+  document.querySelectorAll('.group').forEach(b => b.addEventListener('click', () => showGroup(b.dataset.group)));
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showCategory(b.dataset.cat)));
+  $('#fabHome').addEventListener('click', goHome);
+  renderHome();
+}
+// ecranul Acasă: o placă mare pe grup (categoriile, sau numărul de produse dacă grupul are o singură categorie),
+// urmată direct de secțiunea Recomandări (toate sfaturile, afișate ca la News din eActivitati — nu o filă separată)
+async function renderHome() {
+  const cats = Object.fromEntries(MANIFEST.categories.map(c => [c.category, c]));
+  const tiles = `<div class="qa">${MANIFEST.groups.map(g => {
+    const list = g.categories.map(k => cats[k]);
+    // mai mult de 2 categorii: câte 2 pe rând, ca subtitlul să nu fie o singură linie lungă
+    let sub = '';
+    if (list.length > 1) {
+      const labels = list.map(catLabel).map(esc);
+      const lines = [];
+      for (let i = 0; i < labels.length; i += 2) lines.push(labels.slice(i, i + 2).join(', '));
+      sub = lines.join('<br>');
+    }
+    return `<button type="button" class="g-${g.key}" data-group="${g.key}">${GROUP_ICONS[g.key] || ''}<b>${esc(groupLabel(g))}</b><small>${sub}</small></button>`;
+  }).join('')}</div>`;
+  const sections = await loadRecomandari();
+  // card ca la News din eActivitati: punct de accent, titlu, text, „Sursă: domeniu ↗”
+  const tipCard = tip => `<div class="tip"><span class="nd"></span><div><div class="h">${esc(tip.h)}</div><div class="t">${esc(tip.t)}</div>` +
+    (tip.src || []).map(u => `<a class="src" href="${esc(u)}" target="_blank" rel="noopener">${esc(t('tips_src'))}: ${esc(new URL(u).hostname.replace(/^www\./, ''))} ↗</a>`).join('') +
+    `</div></div>`;
+  const tips = sections.length ? `<div class="h-title"><span>${esc(t('tips_title'))}</span></div><p class="tips-note">${esc(t('tips_note'))}</p>` +
+    sections.map(s => `<div class="tips-sec"><h3>${esc(catLabel({category: s.key, label: s.title}))}</h3><div class="tips-list">${s.tips.map(tipCard).join('')}</div></div>`).join('') : '';
+  $('#home').innerHTML = tiles + tips;
+  $('#home').querySelectorAll('[data-group]').forEach(b => b.onclick = ev => shatter(b, ev, () => showGroup(b.dataset.group)));
+}
+function goHome() {
+  state.view = 'home'; state.group = null; state.cat = null;
+  $('#home').hidden = false; $('#browse').hidden = true;
+  renderHome();   // plăci regenerate: resetează iconița dacă a rămas ascunsă de animația de spargere
+  markNav();
+  scrollTo({top: 0});
+}
+function showGroup(g) {
+  const grp = MANIFEST.groups.find(x => x.key === g);
+  let last = null; try { last = localStorage.getItem('cat_' + g); } catch (e) {}
+  showCategory(grp.categories.includes(last) ? last : grp.categories[0]);
+}
+// spargerea pictogramei la atingere (ca la eQuizSense), apoi se execută navigarea
+function shatter(btn, ev, done) {
+  const ic = btn.querySelector('svg');
+  if (!ic || btn.dataset.boom || matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+  btn.dataset.boom = 1;
+  const r = ic.getBoundingClientRect(), W = r.width, H = r.height, color = getComputedStyle(ic).color;
+  const layer = document.createElement('div');
+  layer.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px;pointer-events:none;z-index:9999;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))`;
+  document.body.appendChild(layer);
+  const n = 3, cw = W / n, rh = H / n, jit = (v, m) => v + (Math.random() - .5) * m;
+  const pt = [];
+  for (let y = 0; y <= n; y++) { pt[y] = []; for (let x = 0; x <= n; x++)
+    pt[y][x] = [x === 0 || x === n ? x * cw : jit(x * cw, cw * .7), y === 0 || y === n ? y * rh : jit(y * rh, rh * .7)]; }
+  const tris = [];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const a = pt[y][x], b = pt[y][x + 1], c = pt[y + 1][x + 1], d = pt[y + 1][x];
+    if ((x + y) % 2) tris.push([a, b, c], [a, c, d]); else tris.push([a, b, d], [b, c, d]);
+  }
+  const pop = ic.animate([{transform: 'scale(1)'}, {transform: 'scale(1.8)'}], {duration: 130, easing: 'ease-out', fill: 'forwards'});
+  pop.finished.then(() => {
+    ic.style.visibility = 'hidden';
+    const anims = tris.map(t => {
+      const s = document.createElement('div'), cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3;
+      s.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;color:${color};transform-origin:${cx}px ${cy}px;clip-path:polygon(${t.map(p => `${p[0]}px ${p[1]}px`).join(',')})`;
+      const c = ic.cloneNode(true); c.style.cssText = `width:${W}px;height:${H}px;margin:0;display:block`; c.setAttribute('stroke-width', '2.6'); s.appendChild(c);
+      layer.appendChild(s);
+      let dx = cx - W / 2, dy = cy - H / 2; const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
+      const f = 50 + Math.random() * 60, rot = (Math.random() - .5) * 720;
+      return s.animate([
+        {transform: 'translate(0,0) rotate(0) scale(1.8)', opacity: 1},
+        {transform: `translate(${dx * f * .65}px,${dy * f * .65 - 12}px) rotate(${rot * .6}deg) scale(2.1)`, opacity: 1, offset: .4},
+        {transform: `translate(${dx * f}px,${dy * f + 60}px) rotate(${rot}deg) scale(1.2)`, opacity: 0}
+      ], {duration: 600 + Math.random() * 250, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards'});
+    });
+    Promise.all(anims.map(a => a.finished)).finally(() => layer.remove());
+  });
+  setTimeout(done, 430);
+}
+function markNav() {
+  document.body.dataset.group = state.group;
+  document.querySelectorAll('.group').forEach(b => b.setAttribute('aria-selected', b.dataset.group === state.group));
+  document.querySelectorAll('.subnav').forEach(n => n.hidden = n.dataset.group !== state.group);
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.cat === state.cat));
+  const fab = $('#fabHome'); if (fab) fab.hidden = state.view === 'home';
+}
+async function showCategory(cat) {
+  const meta = MANIFEST.categories.find(c => c.category === cat);
+  state.view = 'browse'; state.group = meta.group; state.cat = cat; state.selected = null;
+  $('#home').hidden = true; $('#browse').hidden = false;
+  markNav();
+  openSheet(false);
+  scrollTo({top: 0});   // categoria nouă: pagina revine sus, la listă
+  try { localStorage.setItem('cat_' + meta.group, cat); localStorage.setItem('cat', cat); } catch (e) {}
+  $('#list').innerHTML = `<li class="empty">${t('loading')}</li>`;
+  const data = await loadCategory(cat);
+  state.items = data.items;
+  $('#q').value = '';
+  $('#q').placeholder = t('search_in')(catLabel(meta));
+  fillFilters();
+  renderList();
+  $('#list').scrollTop = 0;   // lista nouă începe mereu de la primul element (lista are derulare proprie)
+}
+
+/* ---------- listă + filtre ---------- */
+function fillFilters() {
+  const uniq = k => [...new Set(state.items.map(i => i[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ro'));
+  const byName = (a, b) => a[1].localeCompare(b[1], LANG);
+  $('#f-continent').innerHTML = `<option value="">${t('all_cont')}</option>` + uniq('continent').map(c => [c, contName(c)]).sort(byName).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  $('#f-country').innerHTML = `<option value="">${t('all_ctry')}</option>` + uniq('country').map(c => [c, ctryName(state.items.find(i => i.country === c))]).sort(byName).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+}
+function filtered() {
+  const q = fold($('#q').value.trim()), cont = $('#f-continent').value, ctry = $('#f-country').value;
+  return state.items.filter(i => (!cont || i.continent === cont) && (!ctry || i.country === ctry) &&
+    (!q || fold(i.name + ' ' + tx(i.name) + ' ' + i.country + ' ' + i.country_en + ' ' + ctryName(i) + ' ' + (i.fields.find(f => /PRODUCĂTOR|EMITENT/.test(f[0])) || ['', ''])[1]).includes(q)));
+}
+const flag = i => i.iso2 ? `<img class="flag" src="flags/${i.iso2}.png" alt="" loading="lazy">` : '';
+// fără siglă (sau imaginea nu se încarcă): pictograma categoriei (ex. o ceașcă la Cafea), nu inițialele numelui
+window.__logoErr = (el, cat) => { el.closest('.logo').innerHTML = CAT_ICONS[cat] || `<span>${el.alt || ''}</span>`; };
+const logo = i => `<div class="logo">${i.logo
+  ? `<img src="${esc(i.logo)}" alt="${esc(i.name.slice(0, 2))}" loading="lazy" onerror="__logoErr(this,'${state.cat}')">`
+  : (CAT_ICONS[state.cat] || `<span>${esc(i.name.slice(0, 2))}</span>`)}</div>`;
+function renderList() {
+  const shown = filtered();
+  $('#list').innerHTML = shown.map(i => `
+    <li class="item" role="option" tabindex="0" data-idx="${state.items.indexOf(i)}" aria-selected="${i === state.selected}">
+      ${logo(i)}<div><div class="name">${esc(tx(i.name))}</div><div class="sub">${flag(i)}${esc(ctryName(i))}${i.continent ? ' · ' + esc(contName(i.continent)) : ''}</div></div>
+    </li>`).join('') || `<li class="empty">${t('none')}</li>`;
+}
+function select(idx) {
+  state.selected = state.items[idx];
+  document.querySelectorAll('.item').forEach(li => li.setAttribute('aria-selected', +li.dataset.idx === idx));
+  showDetail();
+  openSheet(true);
+}
+// fișa elementului (detaliu + harta țării); la închidere se deselectează elementul
+function openSheet(open) {
+  $('#sheet').classList.toggle('open', open); $('#sheet-bg').classList.toggle('open', open);
+  if (open) {
+    $('#sheet').scrollTop = 0;
+    if (!map) initMap();
+    paintCountry(state.selected);
+    setTimeout(() => { if (map && state.selected) { map.invalidateSize(); if (geoLayer) map.fitBounds(geoLayer.getBounds().pad(0.4), {maxZoom: 6}); } }, 280);   // după animația fișei
+  }
+}
+function closeSheet() {
+  state.selected = null;
+  document.querySelectorAll('.item').forEach(li => li.setAttribute('aria-selected', 'false'));
+  openSheet(false);
+}
+$('#sheet-bg').addEventListener('click', closeSheet);
+$('#sheet-x').addEventListener('click', closeSheet);
+$('#list').addEventListener('click', e => { const li = e.target.closest('.item'); if (li) select(+li.dataset.idx); });
+$('#list').addEventListener('keydown', e => { const li = e.target.closest('.item'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(+li.dataset.idx); } });
+['#q', '#f-continent', '#f-country'].forEach(s => $(s).addEventListener('input', renderList));
+
+/* ---------- detaliu ---------- */
+function linkify(v) {
+  return esc(v).replace(/https?:\/\/[^\s;,)&]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}</a>`);
+}
+function showDetail() {
+  const i = state.selected;
+  if (!i) return;
+  $('#detail').innerHTML = `
+    <div class="dhead">${logo(i)}<div><h2>${esc(tx(i.name))}</h2><div class="meta">${flag(i)}${esc(ctryName(i))}${i.continent ? ' · ' + esc(contName(i.continent)) : ''}</div></div></div>
+    <div class="fields">${i.fields.map(([k, v]) => `<div class="f"><b>${esc(fieldLabel(k))}</b><p>${linkify(tx(v))}</p></div>`).join('')}</div>`;
+}
+
+/* ---------- hartă (model harta.htm: Leaflet + Esri + GeoJSON) ---------- */
+const SERVICII = ["NatGeo_World_Map", "USA_Topo_Maps", "World_Imagery", "World_Physical_Map", "World_Shaded_Relief", "World_Street_Map", "World_Terrain_Base", "World_Topo_Map"];
+const STIL_TARA = {fillColor: "red", weight: 2, color: "black", fillOpacity: 0.35};
+const STIL_BAZA = {fillColor: "#ccc", weight: 1, color: "white", fillOpacity: 0.15};
+const GEO_USOR = "lib/countries.geo.json";
+const GEO_COMPLET = "https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson";
+let map = null, tileLayer = null, geoLayer = null, geoFull = null, geoLight = null, marker = null;
+const featIso = f => f.id || f.properties.ISO_A3 || f.properties['ISO3166-1-Alpha-3'] || '';
+const featName = f => (f.properties.name || f.properties.ADMIN || '').toLowerCase();
+
+function schimbaFundal(model) {
+  if (!map) return;
+  if (tileLayer) map.removeLayer(tileLayer);
+  const s = SERVICII[(parseInt(model, 10) || 1) - 1] || SERVICII[0];
+  tileLayer = L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`, {maxZoom: 18, attribution: 'Esri, OpenStreetMap'}).addTo(map);
+}
+async function geo(url) { try { return await (await fetch(url)).json(); } catch (e) { console.warn('GeoJSON', url, e); return null; } }
+function findFeature(data, item) {
+  if (!data) return null;
+  return data.features.find(f => featIso(f) === item.iso3) || data.features.find(f => featName(f) === item.country_en.toLowerCase());
+}
+async function paintCountry(item) {
+  if (!map) return;
+  map.invalidateSize();
+  if (geoLayer) { map.removeLayer(geoLayer); geoLayer = null; }
+  if (marker) { map.removeLayer(marker); marker = null; }
+  if (!item || !item.iso3) { showWorld(); return; }
+  geoLight = geoLight || await geo(GEO_USOR);
+  let f = findFeature(geoLight, item);
+  if (!f) { geoFull = geoFull || await geo(GEO_COMPLET); f = findFeature(geoFull, item); }   // țări mici (Singapore, Samoa, Barbados)
+  if (state.selected !== item) return;                                                       // s-a ales între timp alt element
+  if (!f) { showWorld(); return; }      // țară negăsită în GeoJSON: harta lumii
+  geoLayer = L.geoJSON(f, {style: STIL_TARA}).addTo(map);
+  geoLayer.bindPopup(popupHtml(item));
+  const b = geoLayer.getBounds();
+  map.fitBounds(b.pad(0.4), {maxZoom: 6});
+  marker = L.circleMarker(b.getCenter(), {radius: 6, color: '#000', weight: 1, fillColor: 'yellow', fillOpacity: 1}).addTo(map).bindPopup(geoLayer.getPopup());
+}
+const popupHtml = i => `${flag(i)}<b>${esc(ctryName(i))}</b><br>${esc(tx(i.name))}`;
+// harta lumii întreagă: toate continentele încap în chenarul hărții
+function showWorld() {
+  if (!map) return;
+  map.invalidateSize();
+  map.fitBounds([[-56, -168], [76, 190]], {animate: false});
+}
+function initMap() {
+  if (!window.L) { $('#map').innerHTML = '<p class="empty">Harta nu s-a putut încărca (Leaflet).</p>'; return; }
+  map = L.map('map', {worldCopyJump: true, zoomSnap: 0.25}).setView([20, 0], 1);
+  schimbaFundal(1);                                 // fundal fix: NatGeo World Map
+}
+
+/* ---------- temă + dialog arhitectură ---------- */
+let otherAppsLoaded = false;
+function loadOtherApps() {
+  if (otherAppsLoaded) return; otherAppsLoaded = true;
+  const h = {ro: 'Alte aplicații', en: 'Other apps', fr: 'Autres applications'}[LANG] || 'Other apps';
+  fetch('https://silviuinf.github.io/esense-apps/apps.json').then(r => r.json()).then(data => {
+    const list = (data.apps || []).filter(a => a.id !== 'edrinksense');
+    $('#other-apps').innerHTML = `<h3>${h}</h3><ul>` + list.map(a => {
+      const desc = a.desc[LANG] || a.desc.en || a.desc.ro || '';
+      return `<li><a href="${a.url || 'https://play.google.com/store/apps/details?id=' + a.package}" target="_blank" rel="noopener">${a.name}</a> – ${desc}</li>`;
+    }).join('') + '</ul>';
+  }).catch(() => {});
+}
+$('#arch-btn').addEventListener('click', () => { $('#arch').showModal(); loadOtherApps(); });
+$('#arch').addEventListener('click', e => { if (e.target.closest('.about-ads') && window.NativeApp) window.NativeApp.privacyOptions().catch(() => {}); });
+$('#theme-btn').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('theme', document.documentElement.dataset.theme); } catch (e) {}
+});
+try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+
+/* ---------- butonul Înapoi (aplicația Android, native.js) ----------
+   Urcă un nivel în categoria curentă: fișa elementului -> listă, căutare, țară, continent; pagina derulată revine sus.
+   false = nu mai e nimic de închis (aplicația trece în fundal). */
+window.appBack = function () {
+  const top = () => scrollTo({top: 0, behavior: 'smooth'});
+  if (state.selected) { closeSheet(); return true; }
+  if ($('#q').value) { $('#q').value = ''; renderList(); return true; }
+  if ($('#f-country').value) { $('#f-country').value = ''; renderList(); return true; }
+  if ($('#f-continent').value) { $('#f-continent').value = ''; renderList(); return true; }
+  if (scrollY > 40) { top(); return true; }
+  if (state.view !== 'home') { goHome(); return true; }
+  return false;
+};
+
+/* ---------- pornire ---------- */
+(async function init() {
+  try { await loadManifest(); }
+  catch (e) { $('#home').innerHTML = `<p class="empty">${t('no_data')}</p>`; return; }
+  await loadTr(LANG);
+  applyStatic();
+  buildNav();
+  $('#logoBtn').addEventListener('click', goHome);
+  $('#logoBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHome(); } });
+})();
+</script>
+<!-- varianta web pentru Android: memorie offline, contor anonim de instalări, îndemn de instalare în Chrome (+ link Google Play) -->
+<style>
+#android-install{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:10px;align-items:flex-start;
+  background:var(--surface,#fff);color:var(--text,#18202b);border:1px solid var(--border,#d9dee6);border-radius:14px;padding:12px 14px;
+  box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:13.5px;line-height:1.4}
+#android-install b{display:block;margin-bottom:2px}
+#android-install .x{flex:none;appearance:none;border:0;background:none;color:inherit;font-size:20px;line-height:1;padding:0 2px;cursor:pointer}
+#android-install .inst{display:inline-block;appearance:none;border:0;cursor:pointer;margin:6px 6px 0 0;font:inherit;font-size:14px;font-weight:700;line-height:1;padding:9px 16px;border-radius:999px;background:#1a73e8;color:#fff}
+#android-install .play{display:inline-block;margin-top:6px;color:inherit;font-weight:600}
+</style>
+<script>
+if ('serviceWorker' in navigator) {
+  if (location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  // versiune nouă încărcată pe GitHub: noul service worker preia pagina -> reîncărcare o singură dată, ca să apară imediat
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloaded) { reloaded = true; location.reload(); }
+  });
+}
+// contor anonim: la prima deschidere a aplicației instalate se trimite doar „+1” pentru această aplicație (varianta Android web).
+// Pe Android, aplicațiile instalate din Chrome împart memoria site-ului, deci semnul „numărat” e separat pentru fiecare aplicație.
+(function () {
+  const installed = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches;
+  const flag = 'esense_web_counted_edrinksense';
+  let counted = false; try { counted = localStorage.getItem(flag) === '1'; } catch (e) {}
+  if (!installed || counted || location.protocol !== 'https:') return;
+  fetch('https://eactivitati-plata.silviuinf.workers.dev/i?app=edrinksense_android', { method: 'POST', mode: 'no-cors', keepalive: true })
+    .then(() => { try { localStorage.setItem(flag, '1'); } catch (e) {} }, () => {});
+})();
+// îndemn de instalare: în Chrome butonul „Instalează” (fereastra Chrome); în alte browsere, indicația din meniu; plus linkul din Google Play
+(function () {
+  const installed = matchMedia('(display-mode: standalone)').matches;
+  const tip = 'android_install_tip_edrinksense';
+  let seen = false; try { seen = localStorage.getItem(tip) === '1'; } catch (e) {}
+  if (installed || seen) return;
+  const ro = (typeof lang === 'string' ? lang : (navigator.language || '')).startsWith('ro');
+  const PLAY = {eautosense: 'auto.sense.ro', edrinksense: 'ro.edrinksense.app', ediscoversense: 'ro.ediscoversense.app', eactivitati: 'rev3.caen.ro'}['edrinksense'];
+  const play = PLAY ? `<a class="play" href="https://play.google.com/store/apps/details?id=${PLAY}">${ro ? 'sau din Google Play' : 'or from Google Play'}</a>` : '';
+  const box = document.createElement('div');
+  box.id = 'android-install';
+  let deferred = null;
+  const close = () => { box.remove(); try { localStorage.setItem(tip, '1'); } catch (e) {} };
+  const show = () => {
+    const how = deferred
+      ? `<button type="button" class="inst">${ro ? 'Instalează' : 'Install'}</button>`
+      : (ro ? 'Apasă meniul ⋮ al browserului, apoi „Instalează aplicația” sau „Adaugă pe ecranul de pornire”.' : 'Tap the browser menu ⋮, then “Install app” or “Add to Home screen”.');
+    box.innerHTML = `<div><b>${ro ? 'Instalează aplicația pe telefon' : 'Install the app on your phone'}</b>${how} ${play}</div>`
+      + `<button type="button" class="x" aria-label="${ro ? 'Închide' : 'Close'}">×</button>`;
+    box.querySelector('.x').onclick = close;
+    const b = box.querySelector('.inst');
+    if (b) b.onclick = () => { deferred.prompt(); deferred.userChoice.then(close, close); };
+    if (!box.isConnected) document.body.appendChild(box);
+  };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; show(); });
+  addEventListener('appinstalled', () => box.remove());
+  setTimeout(() => { if (!deferred) show(); }, 4000);
+})();
+</script>
+
+</body>
+</html>
