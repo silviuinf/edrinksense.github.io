@@ -576,7 +576,7 @@ function filtered() {
   return state.items.filter(i => (!cont || i.continent === cont) && (!ctry || i.country === ctry) &&
     (!q || fold(i.name + ' ' + tx(i.name) + ' ' + i.country + ' ' + i.country_en + ' ' + ctryName(i) + ' ' + (i.fields.find(f => /PRODUCĂTOR|EMITENT/.test(f[0])) || ['', ''])[1]).includes(q)));
 }
-const flag = i => i.iso2 ? `<img class="flag" src="flags/${i.iso2}.png" alt="" loading="lazy">` : '';
+const flag = i => i.iso2 ? `<img class="flag" src="../app/flags/${i.iso2}.png" alt="" loading="lazy">` : '';
 // fără siglă (sau imaginea nu se încarcă): pictograma categoriei (ex. o ceașcă la Cafea), nu inițialele numelui
 window.__logoErr = (el, cat) => { el.closest('.logo').innerHTML = CAT_ICONS[cat] || `<span>${el.alt || ''}</span>`; };
 const logo = i => `<div class="logo">${i.logo
