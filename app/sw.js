@@ -1,6 +1,6 @@
 // Service worker comun pentru variantele web (iPhone) ale aplicațiilor eSense.
 // Numele memoriei și lista fișierelor de bază sunt completate de scriptul de construire.
-const CACHE = 'edrinksense-191c3d4d6f';
+const CACHE = 'edrinksense-a7a541ae0a';
 const CORE = ["./", "index.html", "manifest.webmanifest", "data/alcool.json", "data/apa.json", "data/apa_minerala_ro.json", "data/bere.json", "data/cafea.json", "data/ceai.json", "data/index.json", "data/otet.json", "data/recomandari.json", "data/tr_en.json", "data/tr_fr.json", "data/traditionale.json", "data/tutun.json", "data/ulei.json", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "lib/countries.geo.json", "lib/leaflet/leaflet.css", "lib/leaflet/leaflet.js", "lib/leaflet/images/layers-2x.png", "lib/leaflet/images/layers.png", "lib/leaflet/images/marker-icon-2x.png", "lib/leaflet/images/marker-icon.png", "lib/leaflet/images/marker-shadow.png"];
 
 self.addEventListener('install', e => {
