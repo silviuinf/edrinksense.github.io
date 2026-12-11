@@ -206,7 +206,7 @@ footer .ver{font-size:11px;margin-top:6px}
       <ul class="list" id="list" role="listbox"></ul>
   </div>
 </main>
-<footer><span data-i18n="footer">Hărți: Esri, OpenStreetMap · Steaguri: flagcdn.com · Aplicație independentă; mărcile și siglele aparțin proprietarilor lor.</span><div class="ver">eDrinkSense @ 2026.v1.0.29</div></footer>
+<footer><span data-i18n="footer">Hărți: Esri, OpenStreetMap · Steaguri: flagcdn.com · Aplicație independentă; mărcile și siglele aparțin proprietarilor lor.</span><div class="ver">eDrinkSense @ 2026.v1.0.30</div></footer>
 <div class="sheet-bg" id="sheet-bg"></div>
 <div class="detail" id="sheet" role="dialog" aria-modal="true">
   <div class="grip"></div><button type="button" class="close-x" id="sheet-x">✕</button>
@@ -256,7 +256,7 @@ const I18N = {
   ro: {
     app_title: 'eDrinkSense', app_sub: 'Producători, mărci și produse tradiționale',
     search_in: l => `Caută în ${l.toLowerCase()}…`, all_cont: 'Toate continentele', all_ctry: 'Toate țările',
-    home_title: 'Acasă', tips_title: 'Recomandări', tips_src: 'Sursă',
+    home_title: 'Acasă', tips_title: 'Recomandări', curio_title: 'Știați că? Curiozități', tips_src: 'Sursă',
     tips_note: 'Informații cu caracter general și orientativ, nu sfat medical personalizat. Pentru afecțiuni sau tratamente specifice, consultă un medic sau un farmacist.',
     count: (a, b) => `${a} din ${b}`, none: 'Niciun rezultat.', loading: 'Se încarcă…',
     pick: 'Alege un element din listă pentru detalii și harta țării producătoare.', no_data: 'Lipsesc datele (data/index.json). Rulează: python export_json.py',
@@ -268,7 +268,7 @@ const I18N = {
   en: {
     app_title: 'eDrinkSense', app_sub: 'Producers, brands and traditional products',
     search_in: l => `Search ${l.toLowerCase()}…`, all_cont: 'All continents', all_ctry: 'All countries',
-    home_title: 'Home', tips_title: 'Recommendations', tips_src: 'Source',
+    home_title: 'Home', tips_title: 'Recommendations', curio_title: 'Did you know? Curiosities', tips_src: 'Source',
     tips_note: 'General, informative content, not personalized medical advice. For specific conditions or treatments, consult a doctor or pharmacist.',
     count: (a, b) => `${a} of ${b}`, none: 'No results.', loading: 'Loading…',
     pick: 'Pick an item from the list for details and a map of the producing country.', no_data: 'Data missing (data/index.json). Run: python export_json.py',
@@ -280,7 +280,7 @@ const I18N = {
   fr: {
     app_title: 'eDrinkSense', app_sub: 'Producteurs, marques et produits traditionnels',
     search_in: l => `Rechercher : ${l.toLowerCase()}…`, all_cont: 'Tous les continents', all_ctry: 'Tous les pays',
-    home_title: 'Accueil', tips_title: 'Recommandations', tips_src: 'Source',
+    home_title: 'Accueil', tips_title: 'Recommandations', curio_title: 'Le saviez-vous ? Curiosités', tips_src: 'Source',
     tips_note: 'Informations générales, à titre indicatif, pas un avis médical personnalisé. Pour des conditions ou traitements spécifiques, consultez un médecin ou un pharmacien.',
     count: (a, b) => `${a} sur ${b}`, none: 'Aucun résultat.', loading: 'Chargement…',
     pick: 'Choisissez un élément de la liste pour afficher les détails et la carte du pays producteur.', no_data: 'Données manquantes (data/index.json). Lancez : python export_json.py',
@@ -446,6 +446,140 @@ async function refreshRecomandariRemote() {
     }
   } catch (e) { /* fără internet sau fișierul lipsește încă: rămân recomandările deja afișate */ }
 }
+/* CURIO:START — secțiunea „Știați că / Curiozități / Descoperă”; sursa comună: C:\claude.web\curio_component.js
+   (se copiază în aplicații cu python C:\claude.web\curio_sync.py). Datele: esense-apps/curiozitati/<app>.json, din Catalog_curiozitati.xlsx.
+   Tot ce vine de pe GitHub se afișează escapat; linkurile sunt acceptate doar https. */
+const CURIO = (() => {
+  const BASE = 'https://silviuinf.github.io/esense-apps/curiozitati/';
+  const L = {
+    ro: {stiati: 'Știați că', curiozitati: 'Curiozități', descopera: 'Descoperă', all_t: 'Toate țările', all_k: 'Toate categoriile',
+         search: 'Caută…', empty: 'Nimic de afișat pentru alegerea făcută.', loading: 'Se încarcă…', offline: 'Fără conexiune. Revino când ai internet.',
+         src: 'Sursa', note: '', n: (a, b) => `${a} din ${b}`},
+    en: {stiati: 'Did you know', curiozitati: 'Curiosities', descopera: 'Discover', all_t: 'All countries', all_k: 'All categories',
+         search: 'Search…', empty: 'Nothing to show for this selection.', loading: 'Loading…', offline: 'No connection. Come back when you are online.',
+         src: 'Source', note: 'Content available in Romanian.', n: (a, b) => `${a} of ${b}`},
+    fr: {stiati: 'Le saviez-vous', curiozitati: 'Curiosités', descopera: 'Découvrir', all_t: 'Tous les pays', all_k: 'Toutes les catégories',
+         search: 'Rechercher…', empty: 'Rien à afficher pour ce choix.', loading: 'Chargement…', offline: 'Pas de connexion. Revenez une fois en ligne.',
+         src: 'Source', note: 'Contenu disponible en roumain.', n: (a, b) => `${a} sur ${b}`},
+    de: {stiati: 'Wussten Sie', curiozitati: 'Kuriositäten', descopera: 'Entdecken', all_t: 'Alle Länder', all_k: 'Alle Kategorien',
+         search: 'Suchen…', empty: 'Für diese Auswahl gibt es nichts.', loading: 'Wird geladen…', offline: 'Keine Verbindung. Versuchen Sie es online erneut.',
+         src: 'Quelle', note: 'Inhalt auf Rumänisch verfügbar.', n: (a, b) => `${a} von ${b}`},
+    it: {stiati: 'Lo sapevi', curiozitati: 'Curiosità', descopera: 'Scopri', all_t: 'Tutti i paesi', all_k: 'Tutte le categorie',
+         search: 'Cerca…', empty: 'Niente da mostrare per questa scelta.', loading: 'Caricamento…', offline: 'Nessuna connessione. Torna quando sei online.',
+         src: 'Fonte', note: 'Contenuto disponibile in rumeno.', n: (a, b) => `${a} di ${b}`},
+  };
+  const INT = 'Internațional';
+  const esc = v => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const safe = u => /^https:\/\/[^\s<>"'`]+$/.test(u || '') ? u : '';
+  const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const tr = lang => L[lang] || L.en;
+  const state = {};                 // filtrele alese, pe secțiune: {tara, cat, q}
+  let data = null, loading = null, app = '', tried = false;   // tried: descărcarea s-a terminat (cu sau fără succes)
+  const cacheKey = () => 'curio_' + app;
+
+  function css() {
+    if (document.getElementById('curio-css')) return;
+    const st = document.createElement('style'); st.id = 'curio-css';
+    st.textContent = `.cu-wrap{padding:10px 14px calc(96px + var(--ad-h,0px) + env(safe-area-inset-bottom))}
+.cu-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px}
+.cu-filters select,.cu-filters input{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
+.cu-filters input{grid-column:1/-1}
+.cu-count{font-size:12px;color:var(--muted);margin:2px 2px 8px}
+.cu-list{list-style:none;margin:0;padding:0}
+.cu-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius,14px);padding:12px 14px;margin:0 0 10px;box-shadow:var(--shadow,none)}
+.cu-meta{font-size:11.5px;color:var(--muted);margin-bottom:3px}
+.cu-title{font-weight:700;line-height:1.3}
+.cu-text{margin:5px 0 0;line-height:1.45}
+.cu-stiati .cu-title::before{content:'💡 '}
+.cu-links{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:13px}
+.cu-links a{color:var(--accent-2,var(--accent,#2f6fd6));text-decoration:none;font-weight:600}
+.cu-descopera .cu-links a{border:1px solid var(--border);border-radius:999px;padding:5px 11px;background:var(--surface-2)}
+.cu-src{color:var(--muted)}
+.cu-empty{color:var(--muted);text-align:center;padding:24px 8px}
+.cu-note{font-size:12px;color:var(--muted);margin:0 2px 8px}
+.cu-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.cu-seg button{font:inherit;font-size:13px;font-weight:600;padding:8px 4px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cu-seg button[aria-selected="true"]{background:var(--ga,var(--accent,#2f6fd6));border-color:transparent;color:var(--on-ga,#fff)}
+.cu-scroll .cu-wrap{padding:8px 0 4px}
+.cu-scroll .cu-list{max-height:60vh;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}`;
+    document.head.appendChild(st);
+  }
+  function load() {
+    if (!data) { try { data = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); } catch (e) {} }
+    if (!loading) loading = fetch(BASE + app + '.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(j => {
+      if (j && Array.isArray(j.items)) { data = j; try { localStorage.setItem(cacheKey(), JSON.stringify(j)); } catch (e) {} }
+      return data;
+    }).catch(() => data).finally(() => { tried = true; setTimeout(() => { loading = null; }, 60000); });
+    return loading;
+  }
+  const items = sec => (data && Array.isArray(data.items) ? data.items : []).filter(i => i && i.sec === sec);
+  function options(list, sel, all) {
+    return `<option value="">${esc(all)}</option>` + list.map(v => `<option value="${esc(v)}"${v === sel ? ' selected' : ''}>${esc(v)}</option>`).join('');
+  }
+  function card(i, sec, t) {
+    const tara = (Array.isArray(i.tara) ? i.tara : []).filter(x => x !== INT).join(', ');
+    const meta = [i.cat, i.sub, tara].filter(Boolean).map(esc).join(' · ');
+    const links = (Array.isArray(i.links) ? i.links : []).filter(l => l && safe(l.url));
+    const lk = links.length ? `<div class="cu-links">${sec === 'descopera'
+      ? links.map(l => `<a href="${esc(safe(l.url))}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>`).join('')
+      : `<span class="cu-src">${esc(t.src)}:</span> ` + links.map(l => `<a href="${esc(safe(l.url))}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>`).join('')}</div>` : '';
+    return `<li class="cu-item cu-${esc(sec)}"><div class="cu-meta">${meta}</div><div class="cu-title">${esc(i.title)}</div>` +
+           (i.text ? `<div class="cu-text">${esc(i.text)}</div>` : '') + lk + '</li>';
+  }
+  function paint(el, sec, lang) {
+    const t = tr(lang), all = items(sec), f = state[sec] || (state[sec] = {tara: '', cat: '', q: ''});
+    const tari = [...new Set(all.flatMap(i => Array.isArray(i.tara) ? i.tara : []))]
+      .sort((a, b) => (a === 'România' ? -1 : b === 'România' ? 1 : a === INT ? 1 : b === INT ? -1 : a.localeCompare(b, 'ro')));
+    const cats = [...new Set(all.map(i => i.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ro'));
+    if (!tari.includes(f.tara)) f.tara = '';
+    if (!cats.includes(f.cat)) f.cat = '';
+    el.innerHTML = `<div class="cu-wrap">${t.note ? `<div class="cu-note">${esc(t.note)}</div>` : ''}<div class="cu-filters">
+      <select class="cu-tara" aria-label="${esc(t.all_t)}">${options(tari, f.tara, t.all_t)}</select>
+      <select class="cu-cat" aria-label="${esc(t.all_k)}">${options(cats, f.cat, t.all_k)}</select>
+      <input class="cu-q" type="search" placeholder="${esc(t.search)}" aria-label="${esc(t.search)}" value="${esc(f.q)}"></div>
+      <div class="cu-count"></div><ul class="cu-list"></ul></div>`;
+    const list = () => {
+      const words = norm(f.q).split(/\s+/).filter(Boolean);          // toate cuvintele, în orice ordine
+      const shown = all.filter(i => (!f.tara || (i.tara || []).includes(f.tara)) && (!f.cat || i.cat === f.cat) &&
+        (!words.length || (h => words.every(w => h.includes(w)))(norm([i.title, i.text, i.cat, i.sub, (i.tara || []).join(' '), (i.tags || []).join(' ')].join(' ')))));
+      el.querySelector('.cu-count').textContent = all.length ? t.n(shown.length, all.length) : '';
+      el.querySelector('.cu-list').innerHTML = shown.length ? shown.map(i => card(i, sec, t)).join('')
+        : `<li class="cu-empty">${esc(data ? t.empty : (tried || navigator.onLine === false ? t.offline : t.loading))}</li>`;
+    };
+    el.querySelector('.cu-tara').addEventListener('change', e => { f.tara = e.target.value; list(); });
+    el.querySelector('.cu-cat').addEventListener('change', e => { f.cat = e.target.value; list(); });
+    el.querySelector('.cu-q').addEventListener('input', e => { f.q = e.target.value; list(); });
+    list();
+  }
+  // show(element, 'eautosense' | 'edrinksense' | 'ediscoversense', 'stiati' | 'curiozitati' | 'descopera', limba)
+  function show(el, appKey, sec, lang) {
+    if (!el) return;
+    app = appKey; css();
+    if (!data) { try { data = JSON.parse(localStorage.getItem(cacheKey()) || 'null'); } catch (e) {} }
+    paint(el, sec, lang);
+    const had = data && data.version;
+    load().then(d => { if (el.isConnected && (!d || d.version !== had)) paint(el, sec, lang); });
+  }
+  // mount(element, app, limba, titlu): cele 3 secțiuni ca butoane-pastilă deasupra listei (ecranul Acasă din eDrinkSense);
+  // lista are derulare proprie, ca restul ecranului să rămână accesibil
+  let curSec = 'stiati';
+  function mount(el, appKey, lang, title) {
+    if (!el) return;
+    app = appKey; css();
+    const t = tr(lang);
+    el.innerHTML = (title ? `<div class="h-title"><span>${esc(title)}</span></div>` : '') +
+      `<div class="cu-seg" role="tablist">${['stiati', 'curiozitati', 'descopera'].map(k =>
+        `<button type="button" role="tab" data-sec="${k}" aria-selected="${k === curSec}">${esc(t[k])}</button>`).join('')}</div><div class="cu-box cu-scroll"></div>`;
+    el.querySelectorAll('.cu-seg button').forEach(b => b.addEventListener('click', () => {
+      curSec = b.dataset.sec;
+      el.querySelectorAll('.cu-seg button').forEach(x => x.setAttribute('aria-selected', x === b));
+      show(el.querySelector('.cu-box'), appKey, curSec, lang);
+    }));
+    show(el.querySelector('.cu-box'), appKey, curSec, lang);
+  }
+  return {show, mount, label: (sec, lang) => tr(lang)[sec] || sec};
+})();
+/* CURIO:END */
 function buildNav() {
   const cats = Object.fromEntries(MANIFEST.categories.map(c => [c.category, c]));
   // butonul rotund „Acasă” stă la mijlocul barei de jos, ca un FAB; vizibil doar cât timp răsfoiești un grup (pe Acasă n-are rost)
@@ -486,7 +620,8 @@ async function renderHome() {
     `</div></div>`;
   const tips = sections.length ? `<div class="h-title"><span>${esc(t('tips_title'))}</span></div><p class="tips-note">${esc(t('tips_note'))}</p>` +
     sections.map(s => `<div class="tips-sec"><h3>${esc(catLabel({category: s.key, label: s.title}))}</h3><div class="tips-list">${s.tips.map(tipCard).join('')}</div></div>`).join('') : '';
-  $('#home').innerHTML = tiles + tips;
+  $('#home').innerHTML = tiles + '<section id="curio-home"></section>' + tips;
+  CURIO.mount($('#curio-home'), 'edrinksense', LANG, t('curio_title'));   // Știați că / Curiozități / Descoperă (esense-apps/curiozitati)
   $('#home').querySelectorAll('[data-group]').forEach(b => b.onclick = ev => shatter(b, ev, () => showGroup(b.dataset.group)));
 }
 function goHome() {
