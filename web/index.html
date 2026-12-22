@@ -24,7 +24,7 @@
   --g-energie:#f3dcc4; --g-energie-a:#6b3410;
   --g-hidratare:#d6e9f8; --g-hidratare-a:#0b5394;
   --g-gastronomie:#d8efc8; --g-gastronomie-a:#2e6b12;
-  --g-traditii:#ffd23f; --g-traditii-a:#3a2a00; --fab:#c62828;
+  --g-enciclopedie:#ffd23f; --g-enciclopedie-a:#3a2a00; --fab:#c62828;
   --g-tips:#cdeee7; --g-tips-a:#0d6b5c;
 }
 @media (prefers-color-scheme: dark){
@@ -32,7 +32,7 @@
     --bg:#0f141b; --surface:#18202b; --surface-2:#212b38; --text:#e7ecf2; --muted:#9aa6b6;
     --border:#2c3846; --head-bg:#0f141b; --head-fg:#e2a36b; --accent:#6aa1ff; --shadow:none; --on-ga:#10161d;
     --g-energie:#3d2614; --g-energie-a:#f0b37e; --g-hidratare:#14304a; --g-hidratare-a:#7cc0ff;
-    --g-gastronomie:#1d3a14; --g-gastronomie-a:#8fd96b; --g-traditii:#ffd23f; --g-traditii-a:#3a2a00; --fab:#ff8a8a;
+    --g-gastronomie:#1d3a14; --g-gastronomie-a:#8fd96b; --g-enciclopedie:#ffd23f; --g-enciclopedie-a:#3a2a00; --fab:#ff8a8a;
     --g-tips:#103a33; --g-tips-a:#6fe0c8;
   }
 }
@@ -40,7 +40,7 @@
   --bg:#0f141b; --surface:#18202b; --surface-2:#212b38; --text:#e7ecf2; --muted:#9aa6b6;
   --border:#2c3846; --head-bg:#0f141b; --head-fg:#e2a36b; --accent:#6aa1ff; --shadow:none; --on-ga:#10161d;
   --g-energie:#3d2614; --g-energie-a:#f0b37e; --g-hidratare:#14304a; --g-hidratare-a:#7cc0ff;
-  --g-gastronomie:#1d3a14; --g-gastronomie-a:#8fd96b; --g-traditii:#ffd23f; --g-traditii-a:#3a2a00; --fab:#ff8a8a;
+  --g-gastronomie:#1d3a14; --g-gastronomie-a:#8fd96b; --g-enciclopedie:#ffd23f; --g-enciclopedie-a:#3a2a00; --fab:#ff8a8a;
   --g-tips:#103a33; --g-tips-a:#6fe0c8;
 }
 *{box-sizing:border-box}
@@ -52,6 +52,7 @@ header{position:sticky;top:0;z-index:1100;background:var(--head-bg);color:var(--
 .appbar h1{font-size:19px;margin:0;font-weight:650;line-height:1.2;display:flex;align-items:center;gap:8px}
 .appbar h1 .app-ic{flex:none;width:32px;height:32px;display:block}   /* sigla eDrinkSense (cercul din pictograma aplicației) */
 .subline{font-size:12.5px;opacity:.85;padding:0 16px 6px;color:var(--head-fg)}   /* subtitlul: rând separat, pe toată lățimea, ca să încapă pe un rând */
+.subline+.subline{margin-top:-4px}   /* al doilea rând al subtitlului (Enciclopedie), lipit de primul */
 .lang{flex:none;display:inline-flex;border:1px solid var(--head-fg);border-radius:999px;overflow:hidden;padding:0;background:none;cursor:pointer;font:inherit}
 .lang{align-items:center;gap:2px;padding:3px 6px 3px 10px;color:var(--head-fg);font-size:12px;font-weight:700;letter-spacing:.3px}
 .lang svg{width:14px;height:14px}
@@ -67,7 +68,7 @@ header{position:sticky;top:0;z-index:1100;background:var(--head-bg);color:var(--
 [data-group="energie"]{--gc:var(--g-energie);--ga:var(--g-energie-a)}
 [data-group="hidratare"]{--gc:var(--g-hidratare);--ga:var(--g-hidratare-a)}
 [data-group="gastronomie"]{--gc:var(--g-gastronomie);--ga:var(--g-gastronomie-a)}
-[data-group="traditii"]{--gc:var(--g-traditii);--ga:var(--g-traditii-a)}
+[data-group="enciclopedie"]{--gc:var(--g-enciclopedie);--ga:var(--g-enciclopedie-a)}
 /* bara de navigare de jos: grupurile (ca într-o aplicație Android) */
 .groups{position:fixed;left:0;right:0;bottom:var(--ad-h,0px);z-index:1050;display:flex;justify-content:space-around;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 12px rgba(0,0,0,.06)}
 .group{flex:1 1 0;min-width:0;appearance:none;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;font-size:11px;line-height:1.1;padding:2px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;white-space:nowrap}
@@ -90,8 +91,8 @@ header{position:sticky;top:0;z-index:1100;background:var(--head-bg);color:var(--
 .tab[aria-selected="true"]{background:var(--ga);border-color:var(--ga);color:var(--on-ga)}
 .tab[aria-selected="true"] svg{color:var(--on-ga)}
 /* Produse tradiționale: pe gold (--gc) ca pe placa de pe Acasă, nu pe maro (--ga), care e aici culoarea textului, nu un fundal */
-[data-group="traditii"] .tab[aria-selected="true"]{background:var(--gc);border-color:var(--gc);color:var(--ga)}
-[data-group="traditii"] .tab[aria-selected="true"] svg{color:var(--ga)}
+[data-group="enciclopedie"] .tab[aria-selected="true"]{background:var(--gc);border-color:var(--gc);color:var(--ga)}
+[data-group="enciclopedie"] .tab[aria-selected="true"] svg{color:var(--ga)}
 main{max-width:760px;margin:0 auto;padding:6px 16px 4px}
 /* Acasă: 4 plăci mari, câte un grup, ca la eActivitati */
 .titles h1{cursor:pointer}
@@ -104,7 +105,7 @@ main{max-width:760px;margin:0 auto;padding:6px 16px 4px}
 .qa .g-energie{background:var(--g-energie);color:var(--g-energie-a)}
 .qa .g-hidratare{background:var(--g-hidratare);color:var(--g-hidratare-a)}
 .qa .g-gastronomie{background:var(--g-gastronomie);color:var(--g-gastronomie-a)}
-.qa .g-traditii{background:var(--g-traditii);color:var(--g-traditii-a)}
+.qa .g-enciclopedie{background:var(--g-enciclopedie);color:var(--g-enciclopedie-a)}
 .qa .g-tips{background:var(--g-tips);color:var(--g-tips-a)}
 /* ecranul Recomandări */
 .tips-sec{margin:0 0 20px}
@@ -124,6 +125,21 @@ main{max-width:760px;margin:0 auto;padding:6px 16px 4px}
 .search input{border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:16px;width:100%}
 .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin:10px 0 10px}
 .filters select{width:100%;min-width:0;font:inherit;font-size:13px;padding:10px 4px 10px 8px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);text-overflow:ellipsis}
+.filters.enc{grid-template-columns:minmax(0,1fr)}   /* Enciclopedie: un singur filtru (capitolul) */
+.filters.enc #f-country{display:none}
+.enc-note{margin:0 0 10px}
+.detail.enc .mapwrap{display:none}   /* articolele din Enciclopedie nu au hartă */
+/* Acasă: titlul „Știați că?”, dedesubt cele 3 butoane (Știați că, Curiozități, Descoperă), apoi lista.
+   Listele Țări / Categorii și căutarea sunt ascunse. Doar în eDrinkSense: componenta comună (CURIO, curio_component.js) rămâne neatinsă; aici i se rearanjează elementele. */
+#curio-home{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:center}
+#curio-home>*,#curio-home .cu-wrap>*{grid-column:1/-1}
+#curio-home .cu-seg,#curio-home .cu-box,#curio-home .cu-wrap{display:contents}
+#curio-home .cu-filters{display:none}   /* fără liste Țări / Categorii și fără Caută */
+#curio-home .h-title{order:0;grid-column:1/-1;margin:0 2px;letter-spacing:.01em;line-height:1.25}   /* titlul lung (EN/FR) trece pe 2 rânduri pe telefon, nu se taie */
+#curio-home .cu-seg button{order:1;grid-column:span 2;margin:0;min-width:0;font-size:12px;padding:8px 6px;border-radius:999px}
+#curio-home .cu-note{order:2;margin:2px 2px 0}
+#curio-home .cu-count{order:3}
+#curio-home .cu-list{order:4}
 .count{font-size:12.5px;color:var(--muted);margin:4px 4px 6px}
 .list{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column;gap:4px;max-height:410px;overflow-y:auto;overscroll-behavior:contain;background:var(--surface-2);border:1px solid var(--border);border-radius:18px}   /* casetă cu 8 rânduri (8 × 46 px + spațiere); derularea se face în ea */
 .item{flex:none;display:flex;align-items:center;gap:9px;padding:4px 8px;border-radius:10px;cursor:pointer;background:var(--surface);border:1px solid var(--border)}
@@ -190,6 +206,7 @@ footer .ver{font-size:11px;margin-top:6px}
     <button class="icon-btn" id="arch-btn" type="button" title="Informații"><svg viewBox="0 0 24 24" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 11v6M12 7.2v.1" fill="none" stroke="#fff" stroke-width="2.6"/></svg></button>
   </div>
   <div class="subtitle subline" data-i18n="app_sub">Producători, mărci și produse tradiționale</div>
+  <div class="subtitle subline" data-i18n="app_sub2">Enciclopedie: compoziții, rețete, origini, cultivare, procesare</div>
   <div class="gbar" id="gbar"></div>
 </header>
 <nav class="groups" role="tablist" id="groups"></nav>
@@ -203,10 +220,11 @@ footer .ver{font-size:11px;margin-top:6px}
         <select id="f-continent" aria-label="Continent"></select>
         <select id="f-country" aria-label="Țară"></select>
       </div>
+      <p class="tips-note enc-note" id="enc-note" hidden></p>
       <ul class="list" id="list" role="listbox"></ul>
   </div>
 </main>
-<footer><span data-i18n="footer">Hărți: Esri, OpenStreetMap · Steaguri: flagcdn.com · Aplicație independentă; mărcile și siglele aparțin proprietarilor lor.</span><div class="ver">eDrinkSense @ 2026.v1.0.30</div></footer>
+<footer><span data-i18n="footer">Hărți: Esri, OpenStreetMap · Steaguri: flagcdn.com · Aplicație independentă; mărcile și siglele aparțin proprietarilor lor.</span><div class="ver">eDrinkSense @ 2026.v1.0.31</div></footer>
 <div class="sheet-bg" id="sheet-bg"></div>
 <div class="detail" id="sheet" role="dialog" aria-modal="true">
   <div class="grip"></div><button type="button" class="close-x" id="sheet-x">✕</button>
@@ -248,57 +266,69 @@ const GROUP_ICONS = {
   energie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3.5c-.6 1 .6 2 0 3M12 3.5c-.6 1 .6 2 0 3"/></svg>',
   hidratare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.6 6 10.8a6 6 0 0 1-12 0C6 10.1 12 3.5 12 3.5z"/></svg>',
   gastronomie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9.5V3"/><path d="M7 15h10"/></svg>',
-  traditii: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1.5-3 4-3 7v3h3"/></svg>'
+  enciclopedie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4.2 7.8 4 12 6.2v13.3C7.8 17.3 4.5 17.5 2 18.8z"/><path d="M22 5.5C19.5 4.2 16.2 4 12 6.2v13.3c4.2-2.2 7.5-2 10-.7z"/></svg>'
 };
+// Enciclopedie: aceleași pictograme ca produsele (picătură, ceașcă, ceainic, țigară)
+['apa', 'cafea', 'ceai', 'tutun'].forEach(k => { CAT_ICONS['enc_' + k] = CAT_ICONS[k]; });
+// Rețete: pahar cu felie de lămâie și pai
+CAT_ICONS.enc_retete = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h11l-1.3 12.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z"/><path d="M6 12h9"/><path d="M12 7l3-5h3"/><circle cx="17.5" cy="8.5" r="2.5"/></svg>';
 /* ---------- limbă RO / EN / FR (interfață, categorii, etichete, țări, continente și conținutul din Excel) ---------- */
 const LANGS = ['ro', 'en', 'fr'];
 const I18N = {
   ro: {
-    app_title: 'eDrinkSense', app_sub: 'Producători, mărci și produse tradiționale',
+    app_title: 'eDrinkSense', app_sub: 'Producători, mărci și produse tradiționale', app_sub2: 'Enciclopedie: compoziții, rețete, origini, cultivare, procesare',
     search_in: l => `Caută în ${l.toLowerCase()}…`, all_cont: 'Toate continentele', all_ctry: 'Toate țările',
-    home_title: 'Acasă', tips_title: 'Recomandări', curio_title: 'Știați că? Curiozități', tips_src: 'Sursă',
+    all_chap: 'Toate capitolele', lbl_chapter: 'Capitol', glossary: 'Glosar', enc_ro_only: '',
+    enc_tutun: 'Conținut strict educativ și preventiv, fără promovarea consumului. Fumatul dăunează grav sănătății.',
+    home_title: 'Acasă', tips_title: 'Recomandări', curio_title: 'Știați că?', tips_src: 'Sursă',
     tips_note: 'Informații cu caracter general și orientativ, nu sfat medical personalizat. Pentru afecțiuni sau tratamente specifice, consultă un medic sau un farmacist.',
     count: (a, b) => `${a} din ${b}`, none: 'Niciun rezultat.', loading: 'Se încarcă…',
     pick: 'Alege un element din listă pentru detalii și harta țării producătoare.', no_data: 'Lipsesc datele (data/index.json). Rulează: python export_json.py',
     lbl_continent: 'Continent', lbl_country: 'Țară', search: 'Caută', theme: 'Temă luminoasă / întunecată', arch: 'Informații', close: 'Închide', ads: 'Setări reclame',
     footer: 'Hărți: Esri, OpenStreetMap · Steaguri: flagcdn.com · Aplicație independentă; mărcile și siglele aparțin proprietarilor lor.',
     arch_title: 'Informații',
-    info_html: '<h3>Despre aplicație</h3><p>eDrinkSense este o aplicație independentă și gratuită despre producătorii, mărcile și produsele tradiționale din toată lumea: cafea, ceai, tutun, apă, ape minerale din România, bere, băuturi spirtoase, șampanie, oțet, ulei și produse tradiționale.</p><h3>Informațiile prezentate</h3><ul><li>Provin din surse publice: site-urile oficiale ale producătorilor, Monitorul Oficial al României (pentru apele minerale: Ordinul ANRM 257/2025), registrele indicațiilor geografice (DOP, IGP) și UNESCO.</li><li>Privesc firme și produse, nu persoane fizice.</li><li>Au caracter orientativ și pot conține erori sau date depășite; pentru informații oficiale consultați sursa indicată la fiecare element.</li></ul><h3>Date personale</h3><ul><li>Aplicația nu cere cont, iar noi nu colectăm, nu stocăm pe servere și nu transmitem date personale. În aplicația Android apare un banner publicitar Google AdMob (vezi politica de confidențialitate).</li><li>Limba, tema și ultima categorie aleasă se păstrează doar pe dispozitivul dvs.</li><li>Aplicația se conectează la internet doar pentru fundalul hărții (Esri), pentru reclame (Google AdMob) și pentru legăturile externe, care se deschid în browser.</li></ul><h3>Drepturi de autor și mărci</h3><ul><li>Numele, mărcile și siglele aparțin proprietarilor lor și sunt folosite doar pentru identificare. Aplicația nu este afiliată producătorilor sau mărcilor prezentate.</li><li>Hărți: © Esri și © OpenStreetMap contributors. Bibliotecă hartă: Leaflet. Steaguri: flagcdn.com.</li><li>Textele și organizarea aplicației: © 2026 eDrinkSense.</li></ul><h3>Atenție</h3><p>Aplicația nu vinde și nu promovează consumul de alcool sau tutun; aceste secțiuni se adresează adulților. Fumatul dăunează grav sănătății. Consumați alcool cu moderație.</p><p>Contact: <a href="mailto:silviuinf@yahoo.com">silviuinf@yahoo.com</a></p><p class="info-actions"><a class="pill" href="https://silviuinf.github.io/edrinksense.github.io/privacy.html" target="_blank" rel="noopener">Politica de confidențialitate ↗</a></p>'
+    info_html: '<h3>Despre aplicație</h3><p>eDrinkSense este o aplicație independentă și gratuită despre producătorii, mărcile și produsele tradiționale din toată lumea: cafea, ceai, tutun, apă, ape minerale din România, bere, băuturi spirtoase, șampanie, oțet, ulei și produse tradiționale, plus o enciclopedie despre apă, cafea, ceai și tutun, cu rețete de băuturi din toată lumea.</p><h3>Informațiile prezentate</h3><ul><li>Provin din surse publice: site-urile oficiale ale producătorilor, Monitorul Oficial al României (pentru apele minerale: Ordinul ANRM 257/2025), registrele indicațiilor geografice (DOP, IGP) și UNESCO.</li><li>Privesc firme și produse, nu persoane fizice.</li><li>Au caracter orientativ și pot conține erori sau date depășite; pentru informații oficiale consultați sursa indicată la fiecare element.</li></ul><h3>Date personale</h3><ul><li>Aplicația nu cere cont, iar noi nu colectăm, nu stocăm pe servere și nu transmitem date personale. În aplicația Android apare un banner publicitar Google AdMob (vezi politica de confidențialitate).</li><li>Limba, tema și ultima categorie aleasă se păstrează doar pe dispozitivul dvs.</li><li>Aplicația se conectează la internet doar pentru fundalul hărții (Esri), pentru reclame (Google AdMob) și pentru legăturile externe, care se deschid în browser.</li></ul><h3>Drepturi de autor și mărci</h3><ul><li>Numele, mărcile și siglele aparțin proprietarilor lor și sunt folosite doar pentru identificare. Aplicația nu este afiliată producătorilor sau mărcilor prezentate.</li><li>Hărți: © Esri și © OpenStreetMap contributors. Bibliotecă hartă: Leaflet. Steaguri: flagcdn.com.</li><li>Textele și organizarea aplicației: © 2026 eDrinkSense.</li></ul><h3>Atenție</h3><p>Aplicația nu vinde și nu promovează consumul de alcool sau tutun; aceste secțiuni se adresează adulților. Fumatul dăunează grav sănătății. Consumați alcool cu moderație.</p><p>Contact: <a href="mailto:silviuinf@yahoo.com">silviuinf@yahoo.com</a></p><p class="info-actions"><a class="pill" href="https://silviuinf.github.io/edrinksense.github.io/privacy.html" target="_blank" rel="noopener">Politica de confidențialitate ↗</a></p>'
   },
   en: {
-    app_title: 'eDrinkSense', app_sub: 'Producers, brands and traditional products',
+    app_title: 'eDrinkSense', app_sub: 'Producers, brands and traditional products', app_sub2: 'Encyclopedia: compositions, recipes, origins, cultivation, processing',
     search_in: l => `Search ${l.toLowerCase()}…`, all_cont: 'All continents', all_ctry: 'All countries',
-    home_title: 'Home', tips_title: 'Recommendations', curio_title: 'Did you know? Curiosities', tips_src: 'Source',
+    all_chap: 'All chapters', lbl_chapter: 'Chapter', glossary: 'Glossary', enc_ro_only: 'The encyclopedia content is available in Romanian only for now.',
+    enc_tutun: 'Strictly educational and preventive content; it does not promote tobacco use. Smoking seriously harms your health.',
+    home_title: 'Home', tips_title: 'Recommendations', curio_title: 'Did you know?', tips_src: 'Source',
     tips_note: 'General, informative content, not personalized medical advice. For specific conditions or treatments, consult a doctor or pharmacist.',
     count: (a, b) => `${a} of ${b}`, none: 'No results.', loading: 'Loading…',
     pick: 'Pick an item from the list for details and a map of the producing country.', no_data: 'Data missing (data/index.json). Run: python export_json.py',
     lbl_continent: 'Continent', lbl_country: 'Country', search: 'Search', theme: 'Light / dark theme', arch: 'Information', close: 'Close', ads: 'Ad settings',
     footer: 'Maps: Esri, OpenStreetMap · Flags: flagcdn.com · Independent app; brands and logos belong to their owners.',
     arch_title: 'Information',
-    info_html: '<h3>About the app</h3><p>eDrinkSense is an independent, free app about producers, brands and traditional products from around the world: coffee, tea, tobacco, water, Romanian mineral waters, beer, spirits, champagne, vinegar, oil and traditional food.</p><h3>Information shown</h3><ul><li>It comes from public sources: producers’ official websites, the Official Gazette of Romania (for mineral waters: ANRM Order 257/2025), geographical indication registers (PDO, PGI) and UNESCO.</li><li>It concerns businesses and products, not individuals.</li><li>It is indicative and may contain errors or outdated data; for official information, check the source given for each item.</li></ul><h3>Personal data</h3><ul><li>The app needs no account, and we do not collect, store on servers or transmit personal data. The Android app shows a Google AdMob advertising banner (see the privacy policy).</li><li>Your language, theme and last category are kept only on your device.</li><li>The app connects to the internet only for the map background (Esri), for ads (Google AdMob) and for external links, which open in the browser.</li></ul><h3>Copyright and trademarks</h3><ul><li>Names, brands and logos belong to their owners and are used for identification only. The app is not affiliated with the producers or brands shown.</li><li>Maps: © Esri and © OpenStreetMap contributors. Map library: Leaflet. Flags: flagcdn.com.</li><li>App texts and organisation: © 2026 eDrinkSense.</li></ul><h3>Please note</h3><p>The app does not sell or promote alcohol or tobacco; these sections are intended for adults. Smoking seriously harms your health. Please drink responsibly.</p><p>Contact: <a href="mailto:silviuinf@yahoo.com">silviuinf@yahoo.com</a></p><p class="info-actions"><a class="pill" href="https://silviuinf.github.io/edrinksense.github.io/privacy.html" target="_blank" rel="noopener">Privacy policy ↗</a></p>'
+    info_html: '<h3>About the app</h3><p>eDrinkSense is an independent, free app about producers, brands and traditional products from around the world: coffee, tea, tobacco, water, Romanian mineral waters, beer, spirits, champagne, vinegar, oil and traditional food, plus an encyclopedia about water, coffee, tea and tobacco, with drink recipes from around the world.</p><h3>Information shown</h3><ul><li>It comes from public sources: producers’ official websites, the Official Gazette of Romania (for mineral waters: ANRM Order 257/2025), geographical indication registers (PDO, PGI) and UNESCO.</li><li>It concerns businesses and products, not individuals.</li><li>It is indicative and may contain errors or outdated data; for official information, check the source given for each item.</li></ul><h3>Personal data</h3><ul><li>The app needs no account, and we do not collect, store on servers or transmit personal data. The Android app shows a Google AdMob advertising banner (see the privacy policy).</li><li>Your language, theme and last category are kept only on your device.</li><li>The app connects to the internet only for the map background (Esri), for ads (Google AdMob) and for external links, which open in the browser.</li></ul><h3>Copyright and trademarks</h3><ul><li>Names, brands and logos belong to their owners and are used for identification only. The app is not affiliated with the producers or brands shown.</li><li>Maps: © Esri and © OpenStreetMap contributors. Map library: Leaflet. Flags: flagcdn.com.</li><li>App texts and organisation: © 2026 eDrinkSense.</li></ul><h3>Please note</h3><p>The app does not sell or promote alcohol or tobacco; these sections are intended for adults. Smoking seriously harms your health. Please drink responsibly.</p><p>Contact: <a href="mailto:silviuinf@yahoo.com">silviuinf@yahoo.com</a></p><p class="info-actions"><a class="pill" href="https://silviuinf.github.io/edrinksense.github.io/privacy.html" target="_blank" rel="noopener">Privacy policy ↗</a></p>'
   },
   fr: {
-    app_title: 'eDrinkSense', app_sub: 'Producteurs, marques et produits traditionnels',
+    app_title: 'eDrinkSense', app_sub: 'Producteurs, marques et produits traditionnels', app_sub2: 'Encyclopédie : compositions, recettes, origines, culture, transformation',
     search_in: l => `Rechercher : ${l.toLowerCase()}…`, all_cont: 'Tous les continents', all_ctry: 'Tous les pays',
-    home_title: 'Accueil', tips_title: 'Recommandations', curio_title: 'Le saviez-vous ? Curiosités', tips_src: 'Source',
+    all_chap: 'Tous les chapitres', lbl_chapter: 'Chapitre', glossary: 'Glossaire', enc_ro_only: 'Le contenu de l’encyclopédie n’est disponible qu’en roumain pour le moment.',
+    enc_tutun: 'Contenu strictement éducatif et préventif, sans promotion de la consommation. Fumer nuit gravement à la santé.',
+    home_title: 'Accueil', tips_title: 'Recommandations', curio_title: 'Le saviez-vous ?', tips_src: 'Source',
     tips_note: 'Informations générales, à titre indicatif, pas un avis médical personnalisé. Pour des conditions ou traitements spécifiques, consultez un médecin ou un pharmacien.',
     count: (a, b) => `${a} sur ${b}`, none: 'Aucun résultat.', loading: 'Chargement…',
     pick: 'Choisissez un élément de la liste pour afficher les détails et la carte du pays producteur.', no_data: 'Données manquantes (data/index.json). Lancez : python export_json.py',
     lbl_continent: 'Continent', lbl_country: 'Pays', search: 'Rechercher', theme: 'Thème clair / sombre', arch: 'Informations', close: 'Fermer', ads: 'Paramètres des publicités',
     footer: 'Cartes : Esri, OpenStreetMap · Drapeaux : flagcdn.com · Application indépendante ; les marques et logos appartiennent à leurs propriétaires.',
     arch_title: 'Informations',
-    info_html: '<h3>À propos de l’application</h3><p>eDrinkSense est une application indépendante et gratuite sur les producteurs, les marques et les produits traditionnels du monde entier : café, thé, tabac, eau, eaux minérales de Roumanie, bière, spiritueux, champagne, vinaigre, huile et produits traditionnels.</p><h3>Informations présentées</h3><ul><li>Elles proviennent de sources publiques : sites officiels des producteurs, Journal officiel de la Roumanie (pour les eaux minérales : arrêté ANRM 257/2025), registres des indications géographiques (AOP, IGP) et UNESCO.</li><li>Elles concernent des entreprises et des produits, pas des personnes physiques.</li><li>Elles sont données à titre indicatif et peuvent contenir des erreurs ou des données dépassées ; pour une information officielle, consultez la source indiquée pour chaque élément.</li></ul><h3>Données personnelles</h3><ul><li>L’application ne demande pas de compte, et nous ne collectons, ne stockons sur des serveurs ni ne transmettons de données personnelles. L’application Android affiche une bannière publicitaire Google AdMob (voir la politique de confidentialité).</li><li>La langue, le thème et la dernière catégorie choisie sont conservés uniquement sur votre appareil.</li><li>L’application se connecte à Internet uniquement pour le fond de carte (Esri), pour la publicité (Google AdMob) et pour les liens externes, qui s’ouvrent dans le navigateur.</li></ul><h3>Droits d’auteur et marques</h3><ul><li>Les noms, marques et logos appartiennent à leurs propriétaires et sont utilisés uniquement à des fins d’identification. L’application n’est pas affiliée aux producteurs ou aux marques présentés.</li><li>Cartes : © Esri et © contributeurs OpenStreetMap. Bibliothèque cartographique : Leaflet. Drapeaux : flagcdn.com.</li><li>Textes et organisation de l’application : © 2026 eDrinkSense.</li></ul><h3>Attention</h3><p>L’application ne vend pas et ne fait pas la promotion de l’alcool ou du tabac ; ces sections s’adressent aux adultes. Fumer nuit gravement à la santé. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.</p><p>Contact : <a href="mailto:silviuinf@yahoo.com">silviuinf@yahoo.com</a></p><p class="info-actions"><a class="pill" href="https://silviuinf.github.io/edrinksense.github.io/privacy.html" target="_blank" rel="noopener">Politique de confidentialité ↗</a></p>'
+    info_html: '<h3>À propos de l’application</h3><p>eDrinkSense est une application indépendante et gratuite sur les producteurs, les marques et les produits traditionnels du monde entier : café, thé, tabac, eau, eaux minérales de Roumanie, bière, spiritueux, champagne, vinaigre, huile et produits traditionnels, ainsi qu’une encyclopédie sur l’eau, le café, le thé et le tabac, avec des recettes de boissons du monde entier.</p><h3>Informations présentées</h3><ul><li>Elles proviennent de sources publiques : sites officiels des producteurs, Journal officiel de la Roumanie (pour les eaux minérales : arrêté ANRM 257/2025), registres des indications géographiques (AOP, IGP) et UNESCO.</li><li>Elles concernent des entreprises et des produits, pas des personnes physiques.</li><li>Elles sont données à titre indicatif et peuvent contenir des erreurs ou des données dépassées ; pour une information officielle, consultez la source indiquée pour chaque élément.</li></ul><h3>Données personnelles</h3><ul><li>L’application ne demande pas de compte, et nous ne collectons, ne stockons sur des serveurs ni ne transmettons de données personnelles. L’application Android affiche une bannière publicitaire Google AdMob (voir la politique de confidentialité).</li><li>La langue, le thème et la dernière catégorie choisie sont conservés uniquement sur votre appareil.</li><li>L’application se connecte à Internet uniquement pour le fond de carte (Esri), pour la publicité (Google AdMob) et pour les liens externes, qui s’ouvrent dans le navigateur.</li></ul><h3>Droits d’auteur et marques</h3><ul><li>Les noms, marques et logos appartiennent à leurs propriétaires et sont utilisés uniquement à des fins d’identification. L’application n’est pas affiliée aux producteurs ou aux marques présentés.</li><li>Cartes : © Esri et © contributeurs OpenStreetMap. Bibliothèque cartographique : Leaflet. Drapeaux : flagcdn.com.</li><li>Textes et organisation de l’application : © 2026 eDrinkSense.</li></ul><h3>Attention</h3><p>L’application ne vend pas et ne fait pas la promotion de l’alcool ou du tabac ; ces sections s’adressent aux adultes. Fumer nuit gravement à la santé. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.</p><p>Contact : <a href="mailto:silviuinf@yahoo.com">silviuinf@yahoo.com</a></p><p class="info-actions"><a class="pill" href="https://silviuinf.github.io/edrinksense.github.io/privacy.html" target="_blank" rel="noopener">Politique de confidentialité ↗</a></p>'
   }
 };
 const GROUP_TR = {
-  en: {energie: 'Energy', hidratare: 'Hydration', gastronomie: 'Gastronomy', traditii: 'Traditional products'},
-  fr: {energie: 'Énergie', hidratare: 'Hydratation', gastronomie: 'Gastronomie', traditii: 'Produits traditionnels'}
+  en: {energie: 'Energy', hidratare: 'Hydration', gastronomie: 'Gastronomy', enciclopedie: 'Encyclopedia'},
+  fr: {energie: 'Énergie', hidratare: 'Hydratation', gastronomie: 'Gastronomie', enciclopedie: 'Encyclopédie'}
 };
 const CAT_TR = {
   en: {cafea: 'Coffee', ceai: 'Tea', tutun: 'Tobacco', apa: 'Water', apa_minerala_ro: 'Mineral water', bere: 'Beer',
-    alcool: 'Spirits', otet: 'Vinegar', ulei: 'Oil', traditionale: 'Traditional'},
+    alcool: 'Spirits', otet: 'Vinegar', ulei: 'Oil', traditionale: 'Traditional',
+    enc_apa: 'Water', enc_cafea: 'Coffee', enc_ceai: 'Tea', enc_tutun: 'Tobacco', enc_retete: 'Recipes'},
   fr: {cafea: 'Café', ceai: 'Thé', tutun: 'Tabac', apa: 'Eau', apa_minerala_ro: 'Eau minérale', bere: 'Bière',
-    alcool: 'Spiritueux', otet: 'Vinaigre', ulei: 'Huile', traditionale: 'Traditionnels'}
+    alcool: 'Spiritueux', otet: 'Vinaigre', ulei: 'Huile', traditionale: 'Traditionnels',
+    enc_apa: 'Eau', enc_cafea: 'Café', enc_ceai: 'Thé', enc_tutun: 'Tabac', enc_retete: 'Recettes'}
 };
 const CONT_TR = {
   en: {'Europa': 'Europe', 'Asia': 'Asia', 'Africa': 'Africa', 'America de Nord': 'North America', 'America de Sud': 'South America', 'Oceania': 'Oceania'},
@@ -312,7 +342,10 @@ const FIELD_TR = {
     'PRODUS': 'Product', 'PRODUSE PREMIATE / DISTINCȚII': 'Awards / distinctions', 'PROVENIENȚA ȘI CALITATEA INGREDIENTELOR': 'Ingredient origin and quality',
     'REGIUNE / ORIGINE': 'Region / origin', 'STATUT DE PROTECȚIE': 'Protection status', 'SURSA': 'Spring', 'SURSA (2)': 'Official gazette',
     'SURSA (INGREDIENTE)': 'Source (ingredients)', 'SURSA (VERIFICARE)': 'Source (verification)', 'SURSA INFORMAȚIEI': 'Information source',
-    'SURSA PREMIILOR': 'Awards source', 'TIPURI DE PRODUSE': 'Product types', 'ȚARĂ': 'Country', 'ȚARĂ DE ORIGINE': 'Country of origin', 'ȚARĂ DE PRODUCȚIE': 'Country of production'
+    'SURSA PREMIILOR': 'Awards source', 'TIPURI DE PRODUSE': 'Product types',
+    'INTRODUCERE': 'Introduction', 'CONȚINUT': 'Content', 'DE REȚINUT': 'Key points', 'ATENȚIE': 'Caution', 'UTIL PENTRU': 'Useful for', 'SURSE': 'Sources', 'DEFINIȚIE': 'Definition',
+    'CATEGORIE': 'Category', 'REGIUNE': 'Region', 'INGREDIENTE': 'Ingredients', 'CANTITĂȚI ORIENTATIVE': 'Approximate quantities', 'MOD DE PREPARARE': 'Method',
+    'TIMP DE PREPARARE': 'Preparation time', 'PORȚII': 'Servings', 'COFEINĂ': 'Caffeine', 'CONTEXT CULTURAL': 'Cultural context', 'SURSA DOCUMENTARE': 'Reference source', 'STATUT EDITORIAL': 'Editorial status', 'ȚARĂ': 'Country', 'ȚARĂ DE ORIGINE': 'Country of origin', 'ȚARĂ DE PRODUCȚIE': 'Country of production'
   },
   fr: {
     'ANUL LANSĂRII': 'Année de lancement', 'ANUL ÎNFIINȚĂRII': 'Année de fondation', 'EMITENT': 'Émetteur', 'INGREDIENTE / MATERIE PRIMĂ': 'Ingrédients / matière première',
@@ -321,7 +354,10 @@ const FIELD_TR = {
     'PRODUS': 'Produit', 'PRODUSE PREMIATE / DISTINCȚII': 'Produits primés / distinctions', 'PROVENIENȚA ȘI CALITATEA INGREDIENTELOR': 'Provenance et qualité des ingrédients',
     'REGIUNE / ORIGINE': 'Région / origine', 'STATUT DE PROTECȚIE': 'Statut de protection', 'SURSA': 'Source', 'SURSA (2)': 'Journal officiel',
     'SURSA (INGREDIENTE)': 'Source (ingrédients)', 'SURSA (VERIFICARE)': 'Source (vérification)', 'SURSA INFORMAȚIEI': 'Source de l’information',
-    'SURSA PREMIILOR': 'Source des distinctions', 'TIPURI DE PRODUSE': 'Types de produits', 'ȚARĂ': 'Pays', 'ȚARĂ DE ORIGINE': 'Pays d’origine', 'ȚARĂ DE PRODUCȚIE': 'Pays de production'
+    'SURSA PREMIILOR': 'Source des distinctions', 'TIPURI DE PRODUSE': 'Types de produits',
+    'INTRODUCERE': 'Introduction', 'CONȚINUT': 'Contenu', 'DE REȚINUT': 'À retenir', 'ATENȚIE': 'Attention', 'UTIL PENTRU': 'Utile pour', 'SURSE': 'Sources', 'DEFINIȚIE': 'Définition',
+    'CATEGORIE': 'Catégorie', 'REGIUNE': 'Région', 'INGREDIENTE': 'Ingrédients', 'CANTITĂȚI ORIENTATIVE': 'Quantités indicatives', 'MOD DE PREPARARE': 'Préparation',
+    'TIMP DE PREPARARE': 'Temps de préparation', 'PORȚII': 'Portions', 'COFEINĂ': 'Caféine', 'CONTEXT CULTURAL': 'Contexte culturel', 'SURSA DOCUMENTARE': 'Source documentaire', 'STATUT EDITORIAL': 'Statut éditorial', 'ȚARĂ': 'Pays', 'ȚARĂ DE ORIGINE': 'Pays d’origine', 'ȚARĂ DE PRODUCȚIE': 'Pays de production'
   }
 };
 let LANG = 'ro';
@@ -389,7 +425,7 @@ async function setLang(l) {
   $('#q').placeholder = t('search_in')(catLabel(MANIFEST.categories.find(c => c.category === state.cat)));
   renderList();
   showDetail();
-  if (state.selected && geoLayer) geoLayer.setPopupContent(popupHtml(state.selected));
+  if (state.selected && geoLayer && !state.enc) geoLayer.setPopupContent(popupHtml(state.selected));
 }
 // butonul de limbă deschide lista ascunsă RO / EN / FR (ca la eZenythSense)
 const langMenu = open => { $('#lang-menu').hidden = !open; $('#lang').setAttribute('aria-expanded', open); };
@@ -417,7 +453,7 @@ async function loadCategory(key) {
 }
 
 /* ---------- navigare: Acasă (4 plăci) -> grupuri -> categorii ---------- */
-const state = {view: 'home', group: null, cat: null, items: [], selected: null};
+const state = {view: 'home', group: null, cat: null, items: [], selected: null, enc: null};   // enc: datele categoriei din Enciclopedie (articole)
 const HOME_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-6h4v6h3a1 1 0 0 0 1-1v-9"/></svg>';
 const RECOMANDARI_REMOTE = 'https://silviuinf.github.io/edrinksense.github.io/recomandari.json';
 let RECOMANDARI = null, RECOMANDARI_VER = null;
@@ -693,6 +729,8 @@ async function showCategory(cat) {
   $('#list').innerHTML = `<li class="empty">${t('loading')}</li>`;
   const data = await loadCategory(cat);
   state.items = data.items;
+  state.enc = data.kind === 'enc' ? data : null;
+  state.roOnly = data.kind === 'enc' || !!data.ro_only;   // conținut doar în română (Enciclopedie, Rețete)
   $('#q').value = '';
   $('#q').placeholder = t('search_in')(catLabel(meta));
   fillFilters();
@@ -701,7 +739,23 @@ async function showCategory(cat) {
 }
 
 /* ---------- listă + filtre ---------- */
+const chapLabel = c => c === 'Glosar' ? t('glossary') : c;
+// Enciclopedie: filtrul de continent devine filtrul de capitol, cel de țară se ascunde; notă (tutun / conținut doar în română)
+function encUI() {
+  const e = state.enc;
+  $('.filters').classList.toggle('enc', !!e);
+  $('#sheet').classList.toggle('enc', !!e);
+  $('#f-continent').setAttribute('aria-label', t(e ? 'lbl_chapter' : 'lbl_continent'));
+  const note = [e && e.category === 'enc_tutun' ? t('enc_tutun') : '', state.roOnly ? t('enc_ro_only') : ''].filter(Boolean).join(' ');
+  $('#enc-note').textContent = note; $('#enc-note').hidden = !note;
+}
 function fillFilters() {
+  encUI();
+  if (state.enc) {
+    $('#f-continent').innerHTML = `<option value="">${t('all_chap')}</option>` + state.enc.chapters.map(c => `<option value="${esc(c)}">${esc(chapLabel(c))}</option>`).join('');
+    $('#f-country').innerHTML = '';
+    return;
+  }
   const uniq = k => [...new Set(state.items.map(i => i[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ro'));
   const byName = (a, b) => a[1].localeCompare(b[1], LANG);
   $('#f-continent').innerHTML = `<option value="">${t('all_cont')}</option>` + uniq('continent').map(c => [c, contName(c)]).sort(byName).map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
@@ -709,6 +763,8 @@ function fillFilters() {
 }
 function filtered() {
   const q = fold($('#q').value.trim()), cont = $('#f-continent').value, ctry = $('#f-country').value;
+  if (state.enc) return state.items.filter(i => (!cont || i.chapter === cont) &&
+    (!q || fold(i.name + ' ' + i.subject + ' ' + i.chapter + ' ' + i.fields.map(f => f[1]).join(' ')).includes(q)));
   return state.items.filter(i => (!cont || i.continent === cont) && (!ctry || i.country === ctry) &&
     (!q || fold(i.name + ' ' + tx(i.name) + ' ' + i.country + ' ' + i.country_en + ' ' + ctryName(i) + ' ' + (i.fields.find(f => /PRODUCĂTOR|EMITENT/.test(f[0])) || ['', ''])[1]).includes(q)));
 }
@@ -718,11 +774,14 @@ window.__logoErr = (el, cat) => { el.closest('.logo').innerHTML = CAT_ICONS[cat]
 const logo = i => `<div class="logo">${i.logo
   ? `<img src="${esc(i.logo)}" alt="${esc(i.name.slice(0, 2))}" loading="lazy" onerror="__logoErr(this,'${state.cat}')">`
   : (CAT_ICONS[state.cat] || `<span>${esc(i.name.slice(0, 2))}</span>`)}</div>`;
+// sub nume: țara și continentul (produse) sau capitolul și subiectul (Enciclopedie)
+const subLine = i => state.enc ? esc(chapLabel(i.chapter)) + (i.subject ? ' · ' + esc(i.subject) : '')
+  : `${flag(i)}${esc(ctryName(i))}${i.continent ? ' · ' + esc(contName(i.continent)) : ''}`;
 function renderList() {
   const shown = filtered();
   $('#list').innerHTML = shown.map(i => `
     <li class="item" role="option" tabindex="0" data-idx="${state.items.indexOf(i)}" aria-selected="${i === state.selected}">
-      ${logo(i)}<div><div class="name">${esc(tx(i.name))}</div><div class="sub">${flag(i)}${esc(ctryName(i))}${i.continent ? ' · ' + esc(contName(i.continent)) : ''}</div></div>
+      ${logo(i)}<div><div class="name">${esc(tx(i.name))}</div><div class="sub">${subLine(i)}</div></div>
     </li>`).join('') || `<li class="empty">${t('none')}</li>`;
 }
 function select(idx) {
@@ -736,6 +795,7 @@ function openSheet(open) {
   $('#sheet').classList.toggle('open', open); $('#sheet-bg').classList.toggle('open', open);
   if (open) {
     $('#sheet').scrollTop = 0;
+    if (state.enc) return;   // fără hartă
     if (!map) initMap();
     paintCountry(state.selected);
     setTimeout(() => { if (map && state.selected) { map.invalidateSize(); if (geoLayer) map.fitBounds(geoLayer.getBounds().pad(0.4), {maxZoom: 6}); } }, 280);   // după animația fișei
@@ -760,7 +820,7 @@ function showDetail() {
   const i = state.selected;
   if (!i) return;
   $('#detail').innerHTML = `
-    <div class="dhead">${logo(i)}<div><h2>${esc(tx(i.name))}</h2><div class="meta">${flag(i)}${esc(ctryName(i))}${i.continent ? ' · ' + esc(contName(i.continent)) : ''}</div></div></div>
+    <div class="dhead">${logo(i)}<div><h2>${esc(tx(i.name))}</h2><div class="meta">${subLine(i)}</div></div></div>
     <div class="fields">${i.fields.map(([k, v]) => `<div class="f"><b>${esc(fieldLabel(k))}</b><p>${linkify(tx(v))}</p></div>`).join('')}</div>`;
 }
 
